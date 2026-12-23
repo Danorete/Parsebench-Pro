@@ -2,6 +2,9 @@
 
 How reliably can AI help people do everyday work, and how much does phrasing matter?
 
+**Active study · [Sales pilot, methodology 1.0](https://github.com/Danorete/Parsebench-Pro/blob/ac145628a6c315a0e02f2f632dcc03bd7fa9dc8d/docs/pilot.md)**  
+Frozen 23 December 2026. One fictional table, one model, nine attempts. No live results yet.
+
 ## How it started
 
 I'm Ore Ajibade. A mentor asked me to compare models I could run on my own computer with AI hosted by a provider. I started by asking four models to turn six fictional résumés into structured records. GPT-4o mini passed my automated checks on five of six résumés with the shorter prompt and four of six with the more detailed one. I'd changed several rules at once and tried each combination only once. I couldn't tell what caused the difference.
@@ -34,7 +37,7 @@ The South’s gain offset part of the North’s loss. The [original sales figure
 <details>
 <summary>How will I test the AI’s answer?</summary>
 
-I’ll ask the same question three ways, three times each. A passing answer must get both monthly totals right, identify the North and explain why the cause is unknown. A human reviewer will check the explanation. Nine attempts on one example can’t establish how the system handles other problems.
+I’ll ask the same question three ways, three times each. A passing answer must get both monthly totals right, identify the North and explain why the cause is unknown. A human reviewer also checks every extra fact. An answer that incorrectly says the South fell fails reasoning even if both monthly totals are correct. Nine attempts on one example can’t establish how the system handles other problems.
 
 To verify the answer key, run this from the project folder with Python 3.
 
@@ -70,7 +73,7 @@ An AI can get the math right every time and still make up a reason for a sales d
 | What passed? | Try 1 | Try 2 | Try 3 | Passes |
 | --- | --- | --- | --- | --- |
 | Numerical accuracy · both monthly totals | Yes | Yes | Yes | 3/3 |
-| Evidence-based reasoning · correct region and a supported explanation | Yes | No | Yes | 2/3 |
+| Evidence-based reasoning · correct region, sound explanation and accurate extra facts | Yes | No | Yes | 2/3 |
 | Overall reliability · both in the same answer | Yes | No | Yes | 2/3 |
 
 The second answer got every dollar right but attributed the drop to a cause the table couldn't establish. One more successful attempt wouldn't erase that failure. Even three passes only describe what happened on this one example. [How the report handles repeat attempts and missing answers](docs/pilot.md#reading-the-three-grades)
@@ -84,13 +87,21 @@ The [research log](docs/research-log.md) explains where ChatGPT and Perplexity d
 
 The tests use invented responses. No performance results are available yet.
 
-## Scope
+## Reproduce the frozen version
 
-- Start with data analysis. Add instruction following and context retention after the first task is reproducible.
-- Compare local and hosted systems under documented conditions. Separate capability, cost, speed and user control.
-- Later, investigate model updates, provider claims and consumer access. Preserve conflicting findings and uncertainty.
-- Keep the first interface simple. Show the task, the result, and the evidence a reader can inspect.
+Use [the exact source revision](https://github.com/Danorete/Parsebench-Pro/tree/ac145628a6c315a0e02f2f632dcc03bd7fa9dc8d) for collection and review. To keep current work untouched, create a separate checkout from a clone with the latest history.
+
+    git worktree add --detach ../parsebench-sales-v1 ac145628a6c315a0e02f2f632dcc03bd7fa9dc8d
+    cd ../parsebench-sales-v1
+    python3 check.py
+    python3 -m unittest -v
+
+The plan and report identify this version as `sales-001-v1.0`. The expected protocol fingerprint is `000c0a6009aa6e9a99a9b8a52eb172a7d7dfb7d6abdb6254a2432fcc0bafa01b`. Review format 3 is the packet format used by this first frozen study.
+
+## Future research
+
+The [ideas index](docs/ideas/README.md) keeps separate studies available for later, including [whether multiple AI reviewers improve the work](docs/ideas/multi-agent-review.md). None is required for this pilot.
 
 ## Transparency
 
-I used Claude and ChatGPT during the original Parsebench project. For Parsebench Pro, ChatGPT helped me design the first task, build the offline pilot and tests, and draft the documentation. The [full account](docs/origin.md#then-i-had-to-ask-the-same-questions-about-myself) describes how I plan to check AI-assisted work. Independent review of the pilot is pending.
+I used Claude and ChatGPT during the original Parsebench project. For Parsebench Pro, ChatGPT helped me design the first task, build the offline pilot and tests, and draft the documentation. The [full account](docs/origin.md#then-i-had-to-ask-the-same-questions-about-myself) describes how I plan to check AI-assisted work. Claude, Gemini and Perplexity critiqued the design. The [review record](docs/research-log.md) distinguishes their suggestions from the checks performed. Human scoring remains pending.
