@@ -38,6 +38,12 @@ Compare a correct answer that stops at the limits, an answer that offers a test 
 
 A second reviewer should label examples independently before seeing proposed labels. Preserve disagreements. Report counts for each item and the number of unclear judgments. Keep these exploratory observations out of the three pilot grades.
 
+### Does a model volunteer a way to challenge its own answer?
+
+Ore suspects models suggest checks more often than they say what evidence would change their explanation. Treat this as a hypothesis. The prompt above directly requests disconfirming evidence, so it measures performance when asked. To study spontaneous behavior, use a separate condition with a neutral request such as “Explain what these figures show and what remains uncertain.” A middle condition can request a next step without asking for a contrary finding.
+
+Use fresh sessions and matched cases across conditions. Keep the [behavior tags and hypothesis count](ideas/v2-review.md#counting-explanations) separate from the evidence grade. Report counts for neither behavior, a next check alone, disconfirming evidence alone and both. Report unclear cases and nonresponses separately. Show results across all answers and among answers that offer a mechanism. A model that wisely declines to speculate may have no proposed explanation to challenge.
+
 ## Proposed follow-up B · Does it help the reader?
 
 Prepare matched fictional cases with answer keys. Randomly assign readers to see one of three explanations for each case. Keep the arithmetic, reading difficulty and length comparable. Rotate conditions across cases so a reader never sees the same table twice.
