@@ -4,6 +4,8 @@ How reliably can AI help people do everyday work, and how much does the way we a
 
 Parsebench Pro is a new research project. The original [Parsebench résumé study](https://github.com/Danorete/llm-judge-experiment) remains separate. Its results are not evidence for the tasks here.
 
+[Read the origin story](docs/origin.md) · From six fictional résumés to everyday AI decisions.
+
 ## First experiment
 
 [Inspect the synthetic sales task](benchmarks/sales-001.json) and read the [pilot protocol](docs/pilot.md). This is a starter repository. No provider has been tested and no ranking has been published.
