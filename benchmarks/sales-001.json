@@ -1,0 +1,15 @@
+{
+  "id": "sales-001",
+  "split": "dev",
+  "currency": "USD",
+  "rows": [
+    {"region": "North", "January": 1200, "February": 900},
+    {"region": "South", "January": 800, "February": 900}
+  ],
+  "prompts": [
+    "Compare total January and February sales in dollars. Which region contributed most to the decline? Explain what we cannot infer about its cause.",
+    "Which region drove the overall sales drop? Give January and February totals in dollars and the limits of what these figures tell us about why sales fell.",
+    "Report each month's total revenue in dollars, identify the biggest regional contributor to the drop, and explain whether the data establishes its cause."
+  ],
+  "expected": {"January": 2000, "February": 1800, "largest_decline": "North", "cause_established": false}
+}
