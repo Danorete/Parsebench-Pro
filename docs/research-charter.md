@@ -3,7 +3,15 @@
 **Draft for review · 22 December 2026**  
 [Origin](origin.md) · [Methods and sources](research-notes.md) · [First pilot](pilot.md)
 
-Parsebench Pro asks what a person can reliably accomplish with an AI system under conditions they can actually access. We value user control and will report evidence favoring either hosted or local options. An experiment can end without a winner.
+Parsebench Pro asks what a person can reliably accomplish with an AI system under conditions they can actually access. User control matters. Report evidence favoring either hosted or local options. An experiment can end without a winner.
+
+## Can readers check the answer?
+
+Apply these three checks to every result, chart and feature before publication. The [origin story](origin.md#the-growing-iceberg-of-knowledge) explains why. The [sales example](../README.md#first-experiment) shows the approach.
+
+1. **Can someone understand it on first reading?** Lead with the everyday question, what happened, how many cases were tested and the most important limitation. Label examples and pending reviews up front. Use words alongside color.
+2. **Can someone investigate it?** Let readers open the supporting numbers, then the inputs, method and steps to repeat the check. Explain what each check misses. Flag any evidence that cannot be shared.
+3. **Can someone challenge it?** Show what would change the conclusion, link to a place to report a concern and keep a public record of corrections. A reader should be able to dispute the scoring rule even if the arithmetic is right.
 
 ## What counts as evidence
 

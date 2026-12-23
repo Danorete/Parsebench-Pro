@@ -14,11 +14,46 @@ I kept [the original study](https://github.com/Danorete/llm-judge-experiment) se
 
 ## First experiment
 
-[Inspect the synthetic sales task](benchmarks/sales-001.json) and read the [pilot protocol](docs/pilot.md). This is a starter repository. No provider has been tested and no ranking has been published.
+**Can AI explain a sales drop without making up a reason?**
 
-Run the offline answer-key check with Python 3 from the repository root.
+In this fictional example, sales fell by $200. The North lost $300 in sales and the South gained $100. **The figures can’t tell us why sales fell.** This is the answer I’ll check against. No AI system has taken this test yet.
+
+<details>
+<summary>Where did the $200 come from?</summary>
+
+| Region | January | February | Change |
+| --- | ---: | ---: | ---: |
+| North | $1,200 | $900 | −$300 |
+| South | $800 | $900 | +$100 |
+| **Total** | **$2,000** | **$1,800** | **−$200** |
+
+The South’s gain offset part of the North’s loss. The [original sales figures](benchmarks/sales-001.json) contain no prices or quantities, so a lower price and fewer items sold could both explain the drop.
+
+</details>
+
+<details>
+<summary>How will I test the AI’s answer?</summary>
+
+I’ll ask the same question three ways, three times each. A passing answer must get both monthly totals right, identify the North and explain why the cause is unknown. A human reviewer will check the explanation. Nine attempts on one example can’t establish how the system handles other problems.
+
+To verify the answer key, run this from the project folder with Python 3.
 
     python3 check.py
+
+The [checker](check.py) verifies the monthly totals and the region with the largest drop. It doesn’t call an AI or grade its reasoning. The [pilot plan](docs/pilot.md) explains how each attempt will be reviewed.
+
+</details>
+
+<details>
+<summary>What if I disagree with the test?</summary>
+
+Suppose an AI says a price cut *could* explain the drop. Should that count as inventing a cause? The distinction I’d look for is whether the answer makes clear that the figures alone can’t settle it.
+
+[Open a public issue](https://github.com/Danorete/Parsebench-Pro/issues/new) with the case name `sales-001`, the statement or rule in question and an example showing what should change. Please leave out personal information and private data.
+
+</details>
+
+[Why I designed the explanation this way](docs/origin.md#the-growing-iceberg-of-knowledge)
 
 ## Scope
 

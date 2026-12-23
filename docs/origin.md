@@ -4,7 +4,7 @@
 
 *I’m Ore Ajibade, the person behind Parsebench Pro. I developed the ideas in this story through conversations with ChatGPT, OpenAI’s AI assistant. I also used Anthropic’s assistant, Claude, during development of the original project. ChatGPT helped draft and edit this account. I’ve identified the questions I brought to those conversations, the feedback I received and the decisions I made. I’ve paraphrased the exchanges below except for the short quotation from my request for pushback.*
 
-[The first experiment](#a-question-from-my-mentor) · [The pivot](#why-i-started-over) · [Local AI](#what-i-meant-by-local) · [Research integrity](#who-checks-the-people-doing-the-checking) · [The idea map](#where-the-ideas-live-now)
+[The first experiment](#a-question-from-my-mentor) · [The pivot](#why-i-started-over) · [Local AI](#what-i-meant-by-local) · [Research integrity](#who-checks-the-people-doing-the-checking) · [The growing iceberg](#the-growing-iceberg-of-knowledge) · [The idea map](#where-the-ideas-live-now)
 
 ## A question from my mentor
 
@@ -228,6 +228,24 @@ When ChatGPT pointed out that my growing list of research ideas could keep an en
 That’s why I asked ChatGPT to save the larger map while I picked one experiment I could finish. If someone else sees a question here and knows how to take it further, that’s part of the reason I wanted it written down.
 
 I don't need every idea to become a feature this semester. I do want the ideas somewhere another person can read them, question them or build on them. I can keep a map for years and still choose one small thing to finish today.
+
+## The growing iceberg of knowledge
+
+I caught myself doing something while I was reading an earlier draft of this story.
+
+I had asked ChatGPT to explain how releasing Llama could benefit Meta. I also wanted to know which two models Anthropic was comparing when it reported an improvement. I could follow the conversation because I’d been there for every question that led up to it. Someone opening this page for the first time hadn’t.
+
+Once those gaps were filled in, I read it again and thought about how easily I could still lose someone in the first two or three sentences. Even explaining what a model is can turn into a conversation about the difference between the AI someone talks to every day and the technology running behind it. By then, I might have forgotten the question that person actually asked. Is it worth switching?
+
+I don’t think there’s anything wrong with getting lost there. I’m studying Computer Information Systems with a concentration in Data Analytics, and I still have to stop and ask what somebody meant by a number. The more I learn, the easier it gets to forget which parts I needed somebody to explain to me in the first place. And while I’m catching up, the iceberg of knowledge continues to grow.
+
+That’s the part of data analytics I keep coming back to. I want to be able to sit down with somebody who has a decision to make and explain what I found in a way that helps them make it. I also want them to feel comfortable asking me how I know.
+
+When I brought that up, ChatGPT suggested letting readers choose how deep to go. I started thinking about what that would mean for the first sales example. Somebody might only have time to read that sales fell by $200. If I leave out the fact that I don’t know why, they could walk away thinking I’ve figured out more than I have. That part needs to be in the first answer, too.
+
+Somebody else might want to check my math. And the person I’m most interested in hearing from might agree with every number and still ask whether I’m giving an AI too much credit for getting the math right when it made up the explanation.
+
+I want all three people to have a way into the same conversation. That’s what [making the research accessible](research-charter.md#can-readers-check-the-answer) means to me.
 
 ## Where the ideas live now
 
