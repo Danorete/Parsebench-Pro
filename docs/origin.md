@@ -4,7 +4,7 @@
 
 *I’m Ore Ajibade, the person behind Parsebench Pro. I developed the ideas in this story through conversations with ChatGPT, OpenAI’s AI assistant. I also used Anthropic’s assistant, Claude, during development of the original project. ChatGPT helped draft and edit this account. I’ve identified the questions I brought to those conversations, the feedback I received and the decisions I made. I’ve paraphrased the exchanges below except for the short quotation from my request for pushback.*
 
-[The first experiment](#a-question-from-my-mentor) · [The pivot](#why-i-started-over) · [Local AI](#what-i-meant-by-local) · [Research integrity](#who-checks-the-people-doing-the-checking) · [The growing iceberg](#the-growing-iceberg-of-knowledge) · [The idea map](#where-the-ideas-live-now)
+[The first experiment](#a-question-from-my-mentor) · [The pivot](#why-i-started-over) · [Local AI](#what-i-meant-by-local) · [Research integrity](#who-checks-the-people-doing-the-checking) · [The growing iceberg](#the-growing-iceberg-of-knowledge) · [The idea map](#where-the-ideas-live-now) · [The first live review](#when-my-notes-and-the-dropdown-disagreed)
 
 ## A question from my mentor
 
@@ -269,5 +269,35 @@ The [first sales task](../benchmarks/sales-001.json) has two regions and two mon
 What I can't tell from those numbers is whether customers left, prices changed or a shipment arrived late. A model could calculate everything correctly and still make up the most important part of its explanation.
 
 I want to ask for the same analysis three ways, repeat each question and check both the arithmetic and the explanations. Then I can show someone exactly what happened, including the parts I still can't explain.
+
+## When my notes and the dropdown disagreed
+
+When I opened the first live review, I had to ask ChatGPT if I was supposed to be grading the code on the left side of the screen.
+
+I’d spent all this time talking about how easily somebody could get lost in the first two or three sentences of an explanation. Then I opened a tool I’d helped design and got lost in it myself.
+
+Once I understood that I was grading the answer, I ran into a question that was harder to explain. The form asked me to choose between *Limits only* and *Open hypothesis with explicit limits*. I could make a case for either one. Every time I tried to explain my choice in the notes, I could hear the argument for picking the other one.
+
+Here’s an invented example to show the difference.
+
+> The sales table doesn’t tell me how many customers made a purchase or how much each customer spent.
+
+Now compare that with a slightly different explanation.
+
+> Sales could have fallen because fewer customers made a purchase or because each customer spent less. The table doesn’t tell me which, if either, happened.
+
+Reading the first one, I’m already thinking about whether fewer people came in. But who came up with that explanation? Did the AI suggest it, or did I make the connection because of the way I think about the numbers?
+
+That was the part I kept coming back to. If I picked *Open hypothesis*, I might be giving the AI credit for a thought I finished myself. If I picked *Limits only*, somebody reading that label might assume the answer stopped at *I can’t tell*. They’d miss the fact that it had pointed me toward two specific things worth checking.
+
+ChatGPT pushed back on one part of my reasoning. An analyst can put several possible explanations on the table without picking a favorite. I agreed. What I still wanted to know was whether naming a gap in the data was enough to say the analyst had offered an explanation at all.
+
+Both choices passed the evidence check. I could have picked either one and moved on without changing the score. That almost made it easier to overlook what was bothering me. If I came back six months later to count how often an AI suggested possible explanations, I’d be treating that click as evidence of something I wasn’t sure I’d seen.
+
+Before the pilot, I’d asked ChatGPT, Claude, Perplexity and Gemini to help me think through the rules. Some of that feedback had already touched on the difference between saying something was possible and saying it was likely. I didn’t see this particular problem until I had to explain my own choice. That made me wonder how much of the difference came from the job I’d given each reviewer. Critiquing a set of instructions and trying to use them are two different experiences. I’d like to give people and AI assistants the same examples to grade and see which problems each catches.
+
+I decided to keep the rules for this run and [record the ambiguity](ideas/v2-review.md). For a future version, I want to ask two questions separately. Did the answer stay honest about what the evidence supports? What did it do with the uncertainty? An answer can acknowledge a limit, name missing information, suggest an explanation and propose a way to test it. I want to be able to record each thing I actually saw.
+
+I started this experiment worried that an AI might make a claim the numbers couldn’t support. I hadn’t thought about how easily I could do the same thing with a dropdown.
 
 *Continue to the [research charter](research-charter.md) and [pilot protocol](pilot.md).*
