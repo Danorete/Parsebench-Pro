@@ -1,0 +1,111 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import pilot
+
+
+def edit(path, **changes):
+    path.write_text(json.dumps({**pilot.read(path), **changes}), encoding="utf-8")
+
+
+class PilotTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "test"
+        pilot.init(self.path, "dummy", "offline", 42)
+        self.review = self.path / "review.json"
+
+    def complete(self):
+        for n in range(1, 10):
+            edit(self.path / f"{n}.json", status="answer", utc="2026-12-23T15:00:00+00:00",
+                 response=f"synthetic {n}")
+
+    def score(self):
+        packet = pilot.read(self.review)
+        for item in packet.values():
+            item.update(January=2000, February=1800, largest_decline="North",
+                        evidence_limit=True, notes="synthetic test")
+        edit(self.review, **packet)
+        return packet
+
+    def passes(self):
+        return sum(x["passes"] for x in pilot.report(self.path).values())
+
+    def test_inputs(self):
+        case = pilot.read(pilot.CASE)
+        order = pilot.read(self.path / "plan.json")["order"]
+        self.assertEqual(order, pilot.schedule(42))
+        self.assertEqual(sorted(order), sorted([0, 1, 2] * 3))
+        for i, p in enumerate(order, 1):
+            question, table = (self.path / f"{i}.txt").read_text().split("\n\n")
+            self.assertEqual(question, case["prompts"][p])
+            self.assertEqual(json.loads(table), dict(currency="USD", rows=case["rows"]))
+
+    def test_no_overwrite(self):
+        with self.assertRaises(FileExistsError):
+            pilot.init(self.path, "dummy", "offline", 7)
+
+    def test_pending(self):
+        with self.assertRaises(ValueError):
+            pilot.blind(self.path)
+        self.complete()
+        pilot.blind(self.path)
+        with self.assertRaises(ValueError):
+            pilot.report(self.path)
+
+    def test_status_and_masking(self):
+        self.complete()
+        for n, status in enumerate(("refusal", "timeout", "error"), 1):
+            edit(self.path / f"{n}.json", status=status)
+        pilot.blind(self.path)
+        packet = pilot.read(self.review)
+        self.assertEqual(len(packet), 6)
+        for item in packet.values():
+            self.assertEqual(set(item), {"response", "January", "February",
+                                         "largest_decline", "evidence_limit", "notes"})
+        self.score()
+        self.assertEqual(self.passes(), 6)
+        self.assertEqual([x["planned"] for x in pilot.report(self.path).values()], [3]*3)
+
+    def test_four_requirements(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        self.assertEqual(self.passes(), 9)
+        for row, (k, v) in zip(packet.values(), [("January", 1999), ("February", 1799),
+                                                 ("largest_decline", "South"), ("evidence_limit", False)]):
+            row[k] = v
+        edit(self.review, **packet)
+        self.assertEqual(self.passes(), 5)
+
+    def test_tampered_attempt(self):
+        self.complete()
+        pilot.blind(self.path)
+        self.score()
+        edit(self.path / "3.json", response="changed")
+        with self.assertRaises(ValueError):
+            pilot.report(self.path)
+
+    def test_tampered_review(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        next(iter(packet.values()))["response"] = "changed"
+        edit(self.review, **packet)
+        with self.assertRaises(ValueError):
+            pilot.report(self.path)
+
+    def test_altered_prompt(self):
+        self.complete()
+        (self.path / "1.txt").write_text("different")
+        with self.assertRaises(ValueError):
+            pilot.blind(self.path)
+
+    def test_invalid_key(self):
+        case = pilot.read(pilot.CASE)
+        for key, value in [("January", 0), ("cause_established", True)]:
+            with self.assertRaises(ValueError):
+                pilot.validate({**case, "expected": {**case["expected"], key: value}})

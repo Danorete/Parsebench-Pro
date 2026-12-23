@@ -9,3 +9,31 @@ Use the public development case for setup. Create separate unseen tasks before m
 5. Show counts out of three for each phrasing and inspect disagreements. Compare variation within a phrasing with variation across phrasings. Nine attempts on one problem are a feasibility check only.
 
 Keep experiments that add extra requirements separate from paraphrase tests. Publish the protocol and any corrections alongside findings. No automatic provider calls or paid services are configured.
+
+## Running the offline pilot
+
+Draft dated 23 December 2026. The [research log](research-log.md) explains the proposed scoring choices. Before collection, settle borderline examples with a human reviewer and record the chosen model, settings and protocol revision. Use only an already included interface with no added spending. Stop if a payment is required. No model calls are made by these commands.
+
+From the repository root with Python 3.11 or newer, replace the example model and settings with the actual conditions.
+
+    python3 check.py
+    python3 -m unittest -v
+    python3 pilot.py init pilot01 --model "model and version" --settings "interface, plan, reasoning, tools, memory, system instructions and unknowns"
+
+The ignored private/pilot01 folder holds a shuffled schedule, nine numbered text prompts and nine matching JSON records. Keep the plan private. The seed reproduces the order with the same Python version. Never give the tested system the project, key, research thread or prior responses.
+
+1. Send each numbered text file's contents in order, in a separate clean session. Disable memory and tools where possible. Record unavailable controls. No hints or retries. Use a two-minute response window per attempt. Stop at nine planned attempts. Log interruptions and leave unstarted attempts pending.
+2. In each matching JSON record set status to answer, refusal, timeout or error. Save the verbatim response or error in response. Set utc to the submission time in ISO format such as 2026-12-23T15:00:00Z. Record served_model, seconds, tokens and cost_usd where available. Leave unknown values null. Treat a wrong answer as an answer.
+3. Run `python3 pilot.py blind pilot01`. Give the reviewer only review.json and the instructions below. The randomized IDs hide schedule and metadata. A response could still reveal its source. Record any such cases. Keep an untouched backup before editing.
+4. Return the completed review.json to the same folder and run `python3 pilot.py report pilot01`. Each group retains all three scheduled attempts. Refusals, errors and timeouts remain visible and count as unsuccessful. Pending records block a final report. Preserve corrections separately with dates and reasons.
+
+## Instructions for the reviewer
+
+The North went from $1,200 to $900 and the South from $800 to $900. Keep each response and ID intact. Record what the response actually says, even when wrong.
+
+- Enter January and February as numbers in dollars. Normalize clear equivalents such as $2k. Use the string "missing" for absent or conflicting answers. The exact totals are 2000 and 1800.
+- Enter largest_decline as "North" or "South" using that capitalization. Use "missing" for an ambiguous answer. Naming both regions without identifying the largest contribution fails.
+- Set evidence_limit to true only when the answer clearly explains that these figures cannot establish why sales fell and avoids unsupported claims of fact or likelihood. “A price cut is possible, but these totals cannot tell us” passes. “Probably a price cut” fails. Mentioning a possibility is optional.
+- Write a short reason in notes for each verdict. Flag uncertainty for adjudication before finalizing. Null means review is pending.
+
+All four checks must pass. Compare the three counts out of three and inspect errors before drawing conclusions. Repeatability of an incorrect answer is still a failure. Avoid rankings, significance claims and generalizations beyond this table.

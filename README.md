@@ -55,6 +55,15 @@ Suppose an AI says a price cut *could* explain the drop. Should that count as in
 
 [Why I designed the explanation this way](docs/origin.md#the-growing-iceberg-of-knowledge)
 
+## Try the pilot offline
+
+The [research log](docs/research-log.md) explains where ChatGPT and Perplexity disagreed about grading. The [pilot guide](docs/pilot.md#running-the-offline-pilot) covers preparing nine prompts, collecting responses and scoring them after human review. The scripts use Python 3.11 or newer and make no network requests.
+
+    python3 check.py
+    python3 -m unittest -v
+
+The tests use invented responses. No performance results are available yet.
+
 ## Scope
 
 - Start with data analysis. Add instruction following and context retention after the first task is reproducible.
@@ -64,4 +73,4 @@ Suppose an AI says a price cut *could* explain the drop. Should that count as in
 
 ## Transparency
 
-I used Claude and ChatGPT during the original Parsebench project. For Parsebench Pro, ChatGPT helped me design the first task, write the answer-key checker and draft the documentation. The [full account](docs/origin.md#then-i-had-to-ask-the-same-questions-about-myself) describes how I plan to check AI-assisted work. Independent review of the pilot is pending.
+I used Claude and ChatGPT during the original Parsebench project. For Parsebench Pro, ChatGPT helped me design the first task, build the offline pilot and tests, and draft the documentation. The [full account](docs/origin.md#then-i-had-to-ask-the-same-questions-about-myself) describes how I plan to check AI-assisted work. Independent review of the pilot is pending.
