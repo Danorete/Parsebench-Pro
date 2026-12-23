@@ -13,3 +13,7 @@ Start with short, matched research briefs containing known mistakes, correct but
 - Choose the sample size, primary outcome, budget and stopping rule before collection. Publish cases where extra review worsens the result or saves no time.
 
 The practical question is whether the extra review prevents enough consequential mistakes to justify its time and cost. Agreement alone cannot answer it.
+
+### Candidate case from Live 01
+
+The [reviewer ambiguity log](v2-review.md) records a case where two passing labels could describe the same text. Give people and assistants the same borderline examples before comparing which issues they catch. Keep this observed case separate from unseen test cases.

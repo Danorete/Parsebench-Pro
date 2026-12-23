@@ -4,6 +4,7 @@ The only active experiment is the [sales pilot](../pilot.md). These ideas preser
 
 | Idea | Question to revisit |
 | --- | --- |
+| [Evidence and behavior in v2.0](v2-review.md) | Can a reviewer describe several analytical behaviors while giving one evidence verdict? |
 | [Multi-agent review](multi-agent-review.md) | What does each additional reviewer catch, miss or get wrong? |
 | [Analytical judgment](../analytical-judgment.md) | Can a suggestion help someone act without creating false confidence? |
 | [Everyday tasks and fairness](everyday-tasks.md) | What changes when the same request looks different? |
