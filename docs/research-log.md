@@ -47,3 +47,36 @@ R001. Independently assess whether existing AI evaluations already meet everyday
 R002–004. Review one pilot independently. One model, one fictional sales table, three equivalent phrasings asking for monthly totals, region contributing most to the decline and limits on causal inference, three fresh sessions per phrasing. What could and could not be learned? Find primary studies on prompt sensitivity, run-to-run variation and AI judge bias. For each give a direct paper link, a specific result, and a limitation for this application. Propose a minimal blinded scoring rule with borderline examples, controls and a stopping rule within nine responses. Critique your earlier rank-correlation proposal. Distinguish sourced findings from recommendations. Keep under 550 words, text only.
 
 </details>
+
+## Checking the research twice more
+
+23 December 2026 · Ore asked for two further searches before relying on the initial review. The original two requests above form pass 1. ChatGPT submitted one additional standard Perplexity Search for each of passes 2 and 3 in the same thread. The meter showed 976 credits and 100% weekly allowance before and after the pair. These are self-checks with access to prior answers. Repeated agreement does not independently verify a claim.
+
+**Pass 2** qualified the headline numbers. Perplexity described 76 points as an extreme, called out excluded ties in the judge comparison and cited secondary coverage for an Arena funding claim. It could not verify later funding figures or a reported change in judge consistency from 65% to 77.5%. Neither enters the pilot.
+
+**Pass 3** identified the models in Atil, then questioned the 15% figure after reading a larger spread in Table 2. It also reversed a vote-count comparison in Zheng. It withdrew the same-session control, acknowledged the arbitrary rounding tolerance and retained a conditional defense of hedged seasonality. The grading dispute remains open for human review.
+
+### What ChatGPT checked in the papers
+
+| Claim | Evidence and decision |
+| --- | --- |
+| Prompt formatting | [Sclar, pp. 1–2](https://arxiv.org/pdf/2310.11324#page=2) reports a 76-point maximum for LLaMA-2-13B. The 6.4-point median is for GPT-3.5 across 53 tasks and 320 formats. Keep the models separate. |
+| Repeatability | [Atil, pp. 5–6, Table 2 and §7.1](https://arxiv.org/pdf/2408.04667#page=5) separates actual runs from imaginary combinations of answers. For Mixtral on geometric shapes, 54.4% counts every question answered correctly at least once and 8.8% counts those correct every time. The 27.8% figure is the median. Subtracting the outer two gives 45.6 points but neither endpoint has to occur in a single run. This resolves the apparent conflict with the authors’ reported 5–15% differences on some tasks across ten actual runs. |
+| Judge agreement | [Zheng, Table 5a](https://arxiv.org/pdf/2306.05685#page=8) reports first-turn pairwise GPT-4 versus human agreement of 66% across 1,343 votes including ties and inconsistencies counted as ties, versus 85% across 859 non-ties. Human versus human agreement on non-ties was 81% across 479 votes. Perplexity said GPT-4 had fewer votes in this comparison. The table shows 859 exceeds 479. Always publish denominators and tie rules. |
+| Existing coverage | [InfiAgent-DABench](https://arxiv.org/abs/2401.05507) describes 257 questions from 52 CSV files. An abstract cannot rule out overlap. A task-level comparison is still needed before claiming novelty. |
+
+No thresholds or live results changed. The [pilot](pilot.md) remains a draft. Keep corrections alongside the original record. For future reviews record the exact prompt, access limits, competing interpretations, source location, decision and remaining uncertainty. Resolve disagreements from evidence rather than a vote among assistants.
+
+<details>
+<summary>Exact pass 2 prompt</summary>
+
+Pass 2. Search the web again to audit your earlier R001–004 claims. Check Sclar 76 points, Atil 15%, Zheng over 80% against primary full texts. Give units, exact scope, paper section or table, URLs, and corrections or unknowns. Verify one earlier benchmark gap or funding claim. Distinguish actually inspected text from snippets. Under 400 words.
+
+</details>
+
+<details>
+<summary>Exact pass 3 prompt</summary>
+
+Pass 3. Run a new web search for evidence against your previous answers, including pass 2. Recheck Zheng table numbers, denominators and ties, Atil model identities and accuracy versus agreement, Sclar typical versus extreme effects. Find a primary benchmark example that could make this pilot redundant. Audit your rounding, seasonality and same-session recommendations against a fixed nine fresh attempts. Give corrections, surviving claims, unresolved points and direct sources. Under 450 words.
+
+</details>
