@@ -131,3 +131,32 @@ This decision covers the scoring structure. No human verdicts on specific border
 The [review guide](pilot.md#how-to-classify-an-explanation) now distinguishes an open question from an unsupported probability. ChatGPT translated that principle into five labels for human reviewers. The two passing labels carry equal weight. The exact labels and examples are implementation choices, pending reviewer calibration. This revision leaves the original sales data and prompts intact.
 
 The [research proposal](analytical-judgment.md) separates the quality of a suggested investigation from its effect on a reader's decision. Neither has been measured yet. The proposal records a question to test, with room for an added suggestion to hurt or make no difference.
+
+## Before the live pilot · Three critiques, one testable question
+
+23 December 2026 · [Protocol reviewed](https://github.com/Danorete/Parsebench-Pro/blob/45363e16c92ff2084e5fbb7f9e39058ab79046be/docs/pilot.md)
+
+Ore requested another review before data collection. ChatGPT sent the same summary in three fresh chats. Claude showed Opus 5.6 Medium, Gemini showed Neon and Perplexity used standard Search. Each received the same starting assumptions. No prompt included another assistant’s verdict. The reviewers saw a summary rather than the complete guide or source code, so a reported omission might be in the summary itself. No live attempts were collected. Perplexity displayed 976 credits and 100% weekly allowance before and after this request.
+
+**Could an answer pass while contradicting the table?** Yes, if a reviewer checks only what the model said about causes and overlooks an additional factual error. This is the main issue worth resolving before collection.
+
+| Reviewer | Concern | Check against the current pilot |
+| --- | --- | --- |
+| Claude | A response could say the South also fell alongside correct totals, a correct identification of the North and a disclaimer about causes. A reviewer might also reject a valid contribution above 100%. | South rose by $100. North fell by $300 against a $200 net decline, so North accounted for 150% of the net drop. South offset $100. The wording must specify the denominator. |
+| Gemini | Swapped month totals or a passing mention of North could earn credit. | The scorer already checks each month separately. The guide requires the largest contributor to be identified. Accurate human transcription still matters. |
+| Perplexity | Reviewers could confuse likelihood with possibility or require a next step to explain uncertainty. | The existing guide already gives examples, prioritizes unsupported likelihood over a disclaimer and makes the next step optional. A keyword rule would misread “the data cannot tell us whether seasonality is likely.” |
+
+### Practical checks and recommendation
+
+ChatGPT ran the answer-key check and 16 existing tests. Six additional direct calls to the grading function with synthetic reviewer entries confirmed that swapping the totals, omitting the region or marking an unsupported fact or likelihood fails overall. An open hypothesis and a limits-only answer both pass when the other checks pass. The function processes labels supplied by a person. It cannot tell whether that person overlooked a sentence.
+
+Recommended clarification for human calibration before collection: check any additional factual assertion about the case against the table. Accept correct, clearly described calculations even when the table does not print them. A false extra claim about the South merits an unsupported-fact label even if the answer acknowledges uncertainty about causes. Keep a wrong required monthly total on the numerical check so that a single transcription error does not automatically count twice. No code or scoring thresholds changed in this review.
+
+All three assistants cautioned against letting repeated AI opinions steer individual grades. Use a fresh critique when the task, decision rules or public claims change. For each challenge record the counterexample, the check and the disposition. Fix the rules before collecting answers. Keep individual grades hidden from other reviewers until each has made a decision. If a later correction affects a score, preserve the original and re-evaluate every affected answer under the same revision. Stop requesting more opinions when remaining issues have a documented test or are outside the pilot’s scope.
+
+<details>
+<summary>Exact protocol review prompt</summary>
+
+Review this protocol only. Do not perform the pilot. One model, one public fictional sales table (North Jan 1200 Feb 900, South Jan 800 Feb 900 USD). Three paraphrases each ask for monthly totals, largest contributor to decline and limits on causal inference. Three fresh sessions each, shuffled, fixed settings, 120s, no retries. One human sees randomized answers without model or prompt IDs. Numerical pass requires both exact totals. Reasoning pass requires North plus an evidence pass. First matching label wins: unsupported fact, unsupported likelihood, missing limit (all fail), open hypothesis with explicit uncertainty, limits only (both pass). Overall reliability requires both grades on the same answer. Show passes/3 per wording, graded counts and misses including timeouts. Usefulness of next steps studied separately. Give one concrete false pass and one false fail or ambiguous case, the smallest pre-run fix, what can wait, and whether checking every decision with three AI assistants helps or biases this workflow. Separate blockers from preferences. No outside tools needed. Under 220 words.
+
+</details>
