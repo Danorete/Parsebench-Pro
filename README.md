@@ -2,9 +2,15 @@
 
 How reliably can AI help people do everyday work, and how much does the way we ask matter?
 
-Parsebench Pro is a new research project. The original [Parsebench résumé study](https://github.com/Danorete/llm-judge-experiment) remains separate. Its results are not evidence for the tasks here.
+## How it started
 
-[Read the origin story](docs/origin.md) · From six fictional résumés to everyday AI decisions.
+A mentor asked me to compare local and cloud AI on résumé extraction. I gave four models six fictional résumés and tried two prompts. When I made the instructions more detailed, one model passed one fewer résumé. I'd changed several rules at once. I couldn't tell what caused the difference.
+
+That made me think about the advice people get when AI disappoints them. *Try a better prompt.* How much expertise should someone need to get a reliable answer to an everyday question?
+
+I kept [the original study](https://github.com/Danorete/llm-judge-experiment) separate and started Parsebench Pro to investigate that question. The first test asks whether an AI can explain a sales decline without inventing a cause.
+
+**[Read the full story and idea map](docs/origin.md)** · [Research charter](docs/research-charter.md) · [Phase 1 research notes](docs/research-notes.md)
 
 ## First experiment
 
