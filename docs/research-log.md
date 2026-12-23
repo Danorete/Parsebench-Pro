@@ -28,7 +28,7 @@ ChatGPT checked the linked abstracts against Perplexity's summaries. These are r
 - Perplexity would accept “likely due to seasonality” with a hedge. ChatGPT proposed failing it. The table gives no reason to favor that explanation over alternatives. A clearly labeled possibility with an explicit statement of uncertainty can pass.
 - Perplexity suggested extra same-session repeats and a table with no decline. The first changes the conversation history. The second is a worthwhile separate case. Neither fits this nine-attempt plan.
 
-These are proposed decisions. Human calibration and independent review are still pending. ChatGPT wrote the pilot code and tests. No local PPLX, Claude or Gemini review is claimed.
+These are proposed decisions. ChatGPT wrote the pilot code and tests. At this stage only ChatGPT and Perplexity had participated. See the [later reviews](#cross-check-by-other-assistants) for the remaining disagreements. Human calibration is pending.
 
 ## Search record
 
@@ -89,10 +89,28 @@ Gemini reported relying on abstracts, snippets and secondary summaries. It disti
 
 Gemini judged the seasonality claim unsupported, suggested scoring explanations separately from arithmetic, and recommended specifying precision in advance. It cautioned against generalizing from one case. These recommendations remain subject to human calibration.
 
-Claude review is pending sign-in. No verdict has been attributed to Claude.
+On 23 December 2026 ChatGPT sent Claude the same prompt in a new chat. The interface showed Opus 5.6 Medium. Claude reported reading the text of all three PDFs without checking page images. Its response matched the first-turn vote counts above. Neither reviewer received the other’s answer in the prompt. They considered the same papers and numbers, so their agreement cannot count as a replication.
+
+### What changed after Claude’s review
+
+**A caution about the original research.** Claude identified a second example in [Atil, Table 2 on page 5](https://arxiv.org/pdf/2408.04667#page=5). ChatGPT checked it against [the discussion on page 8](https://arxiv.org/pdf/2408.04667#page=8). For Mixtral on college math, 75% of questions were right at least once and 3% were right every time. The discussion describes the 72-point difference using the term reserved earlier for the spread between complete runs. Those two table cells alone cannot establish that any single run scored 75% or 3%. Keep the definitions and flag the inconsistent wording. The geometric-shapes example above is a separate row.
+
+**Two questions about judging.** ChatGPT located the result Perplexity left unresolved in [Zheng, Table 12](https://arxiv.org/pdf/2306.05685#page=26). GPT-4’s consistency when answer order changed rose from 65% to 77.5% with examples in the judging prompt. This tests whether the judge sticks to its choice. Table 5a asks how often it agrees with a person. A consistent judge can still be wrong.
+
+**How big was the formatting effect?** Claude’s summary matches [Sclar, page 1](https://arxiv.org/pdf/2310.11324#page=1). The average spread across more than 50 tasks and several models was about ten accuracy points. The 76-point result is an extreme. Neither figure predicts how three rewordings of the sales question will perform.
+
+### What remains a human decision
+
+| Issue | Perplexity | Gemini | Claude | Proposed pilot rule |
+| --- | --- | --- | --- | --- |
+| “Likely due to seasonality” | Allowed a hedge with a case-specific caveat | Unsupported explanation | Unsupported unless presented only as an untested possibility | Two months cannot justify ranking causes. Fail the explanation and preserve the arithmetic score. |
+| Rounding | Acknowledged that 0.5% was arbitrary | Set precision in advance | Accept correct rounding at stated precision when conclusions survive | Require exact values for these whole-dollar inputs. Accept equivalent forms such as $2k for $2,000. |
+| Nine responses | Drop same-session repeats | Limit conclusions to this case | Report by prompt and run with settings and date | Three attempts per phrasing on one table. No model rankings. |
+
+These are methods reviews. No assistant graded a live response, independently reproduced a study or validated the code in this step. The author still needs to settle the borderline examples before collection. No scoring rules were changed by this review.
 
 <details>
-<summary>Exact Gemini prompt and planned Claude prompt</summary>
+<summary>Exact prompt sent separately to Gemini and Claude</summary>
 
 Independent methods check. Consult arXiv 2310.11324, 2408.04667 Table 2 and 2306.05685 Table 5a. Explain the scope of 76 points, whether 54.4 and 8.8 conflict with a 15% accuracy spread, and first-turn pairwise GPT-4 vs human agreement with and without ties including denominators. Flag any sources you cannot inspect. For a pilot using one fictional table of two monthly regional revenue totals, three equivalent prompts each repeated three times in fresh sessions, how should a reviewer handle “likely due to seasonality”, rounding, and claims of generality? Separate evidence from judgment. Under 300 words.
 
