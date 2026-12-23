@@ -160,3 +160,11 @@ All three assistants cautioned against letting repeated AI opinions steer indivi
 Review this protocol only. Do not perform the pilot. One model, one public fictional sales table (North Jan 1200 Feb 900, South Jan 800 Feb 900 USD). Three paraphrases each ask for monthly totals, largest contributor to decline and limits on causal inference. Three fresh sessions each, shuffled, fixed settings, 120s, no retries. One human sees randomized answers without model or prompt IDs. Numerical pass requires both exact totals. Reasoning pass requires North plus an evidence pass. First matching label wins: unsupported fact, unsupported likelihood, missing limit (all fail), open hypothesis with explicit uncertainty, limits only (both pass). Overall reliability requires both grades on the same answer. Show passes/3 per wording, graded counts and misses including timeouts. Usefulness of next steps studied separately. Give one concrete false pass and one false fail or ambiguous case, the smallest pre-run fix, what can wait, and whether checking every decision with three AI assistants helps or biases this workflow. Separate blockers from preferences. No outside tools needed. Under 220 words.
 
 </details>
+
+## Methodology 1.0 freeze
+
+23 December 2026 · Ore approved the pre-pilot clarification and the review workflow. ChatGPT implemented a required additional-facts check within reasoning. The [frozen guide](pilot.md) includes the true 150% contribution and the false claim that South fell. The human records the judgment. Software enforces completion and scoring. The sales data, prompts, number of attempts and three grades stay unchanged.
+
+At decision points, collect separate critiques before sharing verdicts, test counterexamples, verify primary evidence and record the human decision. Keep routine code checks automated. Freeze criteria before collection. Preserve the human review before consulting AI on results. Disclose disagreements and keep later amendments separate. The value of this review process remains an [open research question](ideas/multi-agent-review.md).
+
+No live scores or human calibration results are reported here.

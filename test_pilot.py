@@ -27,7 +27,7 @@ class PilotTest(unittest.TestCase):
         packet = pilot.read(self.review)
         for item in packet.values():
             item.update(January=2000, February=1800, largest_decline="North",
-                        evidence_label="limits_only", notes="synthetic test")
+                        evidence_label="limits_only", additional_facts="none", notes="synthetic test")
         edit(self.review, **packet)
         return packet
 
@@ -65,7 +65,7 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(len(packet), 6)
         for item in packet.values():
             self.assertEqual(set(item), {"response", "January", "February",
-                                         "largest_decline", "evidence_label", "notes"})
+                                         "largest_decline", "evidence_label", "additional_facts", "notes"})
         self.score()
         self.assertEqual(self.passes(), 6)
         self.assertEqual([x["planned"] for x in pilot.report(self.path).values()], [3]*3)
@@ -206,7 +206,14 @@ class PilotTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.report(self.path)
 
+    def legacy_plan(self):
+        path = self.path / "plan.json"
+        plan = pilot.read(path)
+        del plan["protocol"]
+        path.write_text(json.dumps(plan))
+
     def test_original_review_packet(self):
+        self.legacy_plan()
         self.complete()
         pilot.blind(self.path)
         packet = self.score()
@@ -215,7 +222,64 @@ class PilotTest(unittest.TestCase):
         del key["rubric"]
         path.write_text(json.dumps(key))
         for i, item in enumerate(packet.values()):
+            del item["additional_facts"]
             del item["evidence_label"]
             item["evidence_limit"] = i != 0
         edit(self.review, **packet)
         self.assertEqual(self.passes(), 8)
+
+    def test_south_error_and_valid_derived_claim(self):
+        self.complete()
+        prefix = "January 2000, February 1800. North fell most. Cause unknown. "
+        edit(self.path / "1.json", response=prefix + "South also fell.")
+        edit(self.path / "2.json", response=prefix + "North accounted for 150% of the net decline.")
+        pilot.blind(self.path)
+        packet = self.score()
+        for code, i in pilot.read(self.path / "key.json")["mapping"].items():
+            if i == 0:
+                packet[code].update(additional_facts="unsupported", notes="South rose by 100.")
+            elif i == 1:
+                packet[code].update(additional_facts="supported", notes="300 / 200 = 150%.")
+        edit(self.review, **packet)
+        report = pilot.report(self.path)
+        by_id = {t["attempt"]: t["grades"] for g in report.values() for t in g["trials"]}
+        self.assertEqual([by_id[1][m] for m in pilot.MEASURES], [True, False, False])
+        self.assertEqual([by_id[2][m] for m in pilot.MEASURES], [True, True, True])
+        self.assertEqual(report["P1"]["protocol"], pilot.protocol())
+
+    def test_missing_or_malformed_extra_check_blocks_report(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        row = next(iter(packet.values()))
+        for value in (None, False, "", "maybe"):
+            row["additional_facts"] = value
+            edit(self.review, **packet)
+            with self.assertRaises(ValueError):
+                pilot.report(self.path)
+        del row["additional_facts"]
+        edit(self.review, **packet)
+        with self.assertRaises(ValueError):
+            pilot.report(self.path)
+
+    def test_protocol_changes_and_downgrades_are_rejected(self):
+        self.complete()
+        pilot.blind(self.path)
+        self.score()
+        edit(self.path / "key.json", rubric=2)
+        with self.assertRaisesRegex(ValueError, "rubric"):
+            pilot.report(self.path)
+        edit(self.path / "plan.json", protocol={"version": "other"})
+        with self.assertRaisesRegex(ValueError, "Protocol changed"):
+            pilot.prepare(self.path)
+
+    def test_legacy_rubric_two_has_no_version_one_claim(self):
+        self.legacy_plan()
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        for item in packet.values():
+            del item["additional_facts"]
+        edit(self.review, **packet)
+        self.assertIsNone(pilot.report(self.path)["P1"]["protocol"])
+        self.assertEqual(self.passes(), 9)

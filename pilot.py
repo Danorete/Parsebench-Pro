@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parent
 CASE = ROOT / "benchmarks/sales-001.json"
 
 
+METHODOLOGY = "sales-001-v1.0"
+RUBRIC = 3
+
+
+def protocol():
+    files = ("benchmarks/sales-001.json", "docs/pilot.md", "pilot.py", "check.py")
+    texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in files}
+    return dict(version=METHODOLOGY, rubric=RUBRIC, digest=digest(texts))
+
+
 def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
@@ -44,7 +54,7 @@ def init(folder, model, settings, seed):
     if not model.strip() or not settings.strip():
         raise ValueError("Record a model and settings first.")
     order = schedule(seed)
-    plan = dict(model=model, settings=settings, seed=seed, order=order,
+    plan = dict(protocol=protocol(), model=model, settings=settings, seed=seed, order=order,
                 created=datetime.now(timezone.utc).isoformat(), case=digest(case))
     folder.mkdir(parents=True, exist_ok=False)
     save(folder / "plan.json", plan)
@@ -57,6 +67,8 @@ def init(folder, model, settings, seed):
 
 def prepare(folder):
     plan = read(folder / "plan.json")
+    if "protocol" in plan and plan["protocol"] != protocol():
+        raise ValueError("Protocol changed. Restore the original methodology revision.")
     case = read(CASE)
     if plan["case"] != digest(case) or plan["order"] != schedule(plan["seed"]):
         raise ValueError("Changed case or invalid schedule.")
@@ -78,7 +90,8 @@ def prepare(folder):
 
 
 def blind(folder):
-    _, attempts, fingerprint = prepare(folder)
+    plan, attempts, fingerprint = prepare(folder)
+    rubric = RUBRIC if "protocol" in plan else 2
     indices = [i for i, a in enumerate(attempts) if a["status"] == "answer"]
     secrets.SystemRandom().shuffle(indices)
     packet, mapping = {}, {}
@@ -87,7 +100,9 @@ def blind(folder):
         mapping[code] = i
         packet[code] = dict(response=attempts[i]["response"], January=None, February=None,
                             largest_decline=None, evidence_label=None, notes="")
-    save(folder / "key.json", dict(mapping=mapping, fingerprint=fingerprint, rubric=2))
+        if rubric == RUBRIC:
+            packet[code]["additional_facts"] = None
+    save(folder / "key.json", dict(mapping=mapping, fingerprint=fingerprint, rubric=rubric))
     save(folder / "review.json", packet)
 
 
@@ -118,9 +133,16 @@ def evidence_check(row, rubric):
 def grade(row, facts, rubric):
     checks = {k: row[k] == v for k, v in facts.items()}
     checks["evidence_limit"] = evidence_check(row, rubric)
+    if rubric == RUBRIC:
+        status = row.get("additional_facts")
+        if status not in ("none", "supported", "unsupported"):
+            raise ValueError("Review additional factual claims before reporting.")
+        checks["additional_facts"] = status != "unsupported"
     numbers = checks["January"] and checks["February"]
     reasoning = checks["largest_decline"] and checks["evidence_limit"]
-    return dict(checks=checks, evidence_label=row.get("evidence_label"), numerical_accuracy=numbers,
+    reasoning = reasoning and checks.get("additional_facts", True)
+    return dict(checks=checks, evidence_label=row.get("evidence_label"),
+                additional_facts=row.get("additional_facts"), numerical_accuracy=numbers,
                 evidence_based_reasoning=reasoning, overall_reliability=numbers and reasoning)
 
 
@@ -149,8 +171,10 @@ def report(folder):
     plan, attempts, fingerprint = prepare(folder)
     key, packet = read(folder / "key.json"), read(folder / "review.json")
     rubric = key.get("rubric", 1)
-    if type(rubric) is not int or rubric not in (1, 2):
+    if type(rubric) is not int or rubric not in (1, 2, RUBRIC):
         raise ValueError("Unknown review rubric.")
+    if ("protocol" in plan) != (rubric == RUBRIC):
+        raise ValueError("Review rubric does not match the planned methodology.")
     mapping = key["mapping"]
     expected = [i for i, a in enumerate(attempts) if a["status"] == "answer"]
     if (key["fingerprint"] != fingerprint or set(mapping) != set(packet)
@@ -170,11 +194,13 @@ def report(folder):
         grades = grade(row, facts, rubric)
         trials[i]["grades"] = grades
         trials[i]["outcome"] = "pass" if grades["overall_reliability"] else "fail"
-    return {
-        f"P{p+1}": summarize([trial for trial, prompt_index in zip(trials, plan["order"])
-                             if prompt_index == p])
-        for p in range(3)
-    }
+    groups = {}
+    for p in range(3):
+        group = summarize([trial for trial, prompt_index in zip(trials, plan["order"])
+                           if prompt_index == p])
+        group["protocol"] = plan.get("protocol")
+        groups[f"P{p+1}"] = group
+    return groups
 
 
 def main():
