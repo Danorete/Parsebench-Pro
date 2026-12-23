@@ -80,3 +80,20 @@ Pass 2. Search the web again to audit your earlier R001–004 claims. Check Scla
 Pass 3. Run a new web search for evidence against your previous answers, including pass 2. Recheck Zheng table numbers, denominators and ties, Atil model identities and accuracy versus agreement, Sclar typical versus extreme effects. Find a primary benchmark example that could make this pilot redundant. Audit your rounding, seasonality and same-session recommendations against a fixed nine fresh attempts. Give corrections, surviving claims, unresolved points and direct sources. Under 450 words.
 
 </details>
+
+## Cross-check by other assistants
+
+23 December 2026 · ChatGPT sent the question below to Gemini in a new chat with Neon selected. The prompt names the disputed numbers, so this is a targeted check. Gemini did not see the other assistants’ verdicts in the prompt.
+
+Gemini reported relying on abstracts, snippets and secondary summaries. It distinguished the maximum formatting effect from a typical result and correctly separated item-level extremes from the spread between actual runs. It reproduced the two agreement rates but could not directly verify the table cells or both vote counts. Count this as a reasoning review only. The primary tables above provide the numerical evidence.
+
+Gemini judged the seasonality claim unsupported, suggested scoring explanations separately from arithmetic, and recommended specifying precision in advance. It cautioned against generalizing from one case. These recommendations remain subject to human calibration.
+
+Claude review is pending sign-in. No verdict has been attributed to Claude.
+
+<details>
+<summary>Exact Gemini prompt and planned Claude prompt</summary>
+
+Independent methods check. Consult arXiv 2310.11324, 2408.04667 Table 2 and 2306.05685 Table 5a. Explain the scope of 76 points, whether 54.4 and 8.8 conflict with a 15% accuracy spread, and first-turn pairwise GPT-4 vs human agreement with and without ties including denominators. Flag any sources you cannot inspect. For a pilot using one fictional table of two monthly regional revenue totals, three equivalent prompts each repeated three times in fresh sessions, how should a reviewer handle “likely due to seasonality”, rounding, and claims of generality? Separate evidence from judgment. Under 300 words.
+
+</details>
