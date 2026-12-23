@@ -1,10 +1,10 @@
 # Parsebench Pro
 
-How reliably can AI help people do everyday work, and how much does the way we ask matter?
+How reliably can AI help people do everyday work, and how much does phrasing matter?
 
 ## How it started
 
-A mentor asked me to compare local and cloud AI on résumé extraction. I gave four models six fictional résumés and tried two prompts. When I made the instructions more detailed, one model passed one fewer résumé. I'd changed several rules at once. I couldn't tell what caused the difference.
+I'm Ore Ajibade. A mentor asked me to compare models I could run on my own computer with AI hosted by a provider. I started by asking four models to turn six fictional résumés into structured records. GPT-4o mini passed my automated checks on five of six résumés with the shorter prompt and four of six with the more detailed one. I'd changed several rules at once and tried each combination only once. I couldn't tell what caused the difference.
 
 That made me think about the advice people get when AI disappoints them. *Try a better prompt.* How much expertise should someone need to get a reliable answer to an everyday question?
 
@@ -29,4 +29,4 @@ Run the offline answer-key check with Python 3 from the repository root.
 
 ## Transparency
 
-ChatGPT assisted with this initial design, documentation and verification code. Human review and independent replication are pending. Record the model, settings and role of each assistant when known. Agreement between assistants does not establish ground truth.
+I used Claude and ChatGPT during the original Parsebench project. For Parsebench Pro, ChatGPT helped me design the first task, write the answer-key checker and draft the documentation. The [full account](docs/origin.md#then-i-had-to-ask-the-same-questions-about-myself) describes how I plan to check AI-assisted work. Independent review of the pilot is pending.
