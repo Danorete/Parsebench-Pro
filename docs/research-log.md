@@ -115,3 +115,11 @@ These are methods reviews. No assistant graded a live response, independently re
 Independent methods check. Consult arXiv 2310.11324, 2408.04667 Table 2 and 2306.05685 Table 5a. Explain the scope of 76 points, whether 54.4 and 8.8 conflict with a 15% accuracy spread, and first-turn pairwise GPT-4 vs human agreement with and without ties including denominators. Flag any sources you cannot inspect. For a pilot using one fictional table of two monthly regional revenue totals, three equivalent prompts each repeated three times in fresh sessions, how should a reviewer handle “likely due to seasonality”, rounding, and claims of generality? Separate evidence from judgment. Under 300 words.
 
 </details>
+
+## Decision to report three grades
+
+23 December 2026 · Ore approved separate grades for numerical accuracy, evidence-based reasoning and overall reliability. He raised a concern about trusting a correct result when it cannot be repeated.
+
+ChatGPT implemented that decision by keeping the original four checks. Both totals determine numerical accuracy. The regional comparison and the explanation of what the data can establish determine evidence-based reasoning. Both grades must pass on the same answer for overall success. The [report](pilot.md#reading-the-three-grades) shows three attempts for each wording, including failures and unavailable answers. Grouping the regional comparison with reasoning was an implementation choice. Its individual result remains visible.
+
+This decision covers the scoring structure. No human verdicts on specific borderline examples have been inferred. All software tests use synthetic records.

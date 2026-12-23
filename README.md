@@ -55,6 +55,20 @@ Suppose an AI says a price cut *could* explain the drop. Should that count as in
 
 [Why I designed the explanation this way](docs/origin.md#the-growing-iceberg-of-knowledge)
 
+## Would I trust the answer twice?
+
+An AI can get the math right every time and still make up a reason for a sales drop. Parsebench Pro grades each answer three ways and shows what happened on all three tries for each wording.
+
+**Illustration only.** Imagine three answers to the same question.
+
+| What passed? | Try 1 | Try 2 | Try 3 | Passes |
+| --- | --- | --- | --- | --- |
+| Numerical accuracy · both monthly totals | Yes | Yes | Yes | 3/3 |
+| Evidence-based reasoning · correct region and a supported explanation | Yes | No | Yes | 2/3 |
+| Overall reliability · both in the same answer | Yes | No | Yes | 2/3 |
+
+The second answer got every dollar right but attributed the drop to a cause the table couldn't establish. One more successful attempt wouldn't erase that failure. Even three passes only describe what happened on this one example. [How the report handles repeat attempts and missing answers](docs/pilot.md#reading-the-three-grades)
+
 ## Try the pilot offline
 
 The [research log](docs/research-log.md) explains where ChatGPT and Perplexity disagreed about grading. The [pilot guide](docs/pilot.md#running-the-offline-pilot) covers preparing nine prompts, collecting responses and scoring them after human review. The scripts use Python 3.11 or newer and make no network requests.

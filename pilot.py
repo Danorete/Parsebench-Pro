@@ -91,6 +91,39 @@ def blind(folder):
     save(folder / "review.json", packet)
 
 
+MEASURES = ("numerical_accuracy", "evidence_based_reasoning", "overall_reliability")
+
+
+def grade(row, facts):
+    checks = {k: row[k] == v for k, v in facts.items()}
+    checks["evidence_limit"] = row["evidence_limit"]
+    numbers = checks["January"] and checks["February"]
+    reasoning = checks["largest_decline"] and checks["evidence_limit"]
+    return dict(checks=checks, numerical_accuracy=numbers,
+                evidence_based_reasoning=reasoning, overall_reliability=numbers and reasoning)
+
+
+def summarize(trials):
+    measures = {}
+    for name in MEASURES:
+        results = [trial["grades"][name] for trial in trials if trial["grades"] is not None]
+        passed = sum(results)
+        # An unscored attempt prevents any claim about three repeated answers.
+        if len(results) < len(trials):
+            repeat = "incomplete"
+        elif passed == len(trials):
+            repeat = "all_passed"
+        elif passed == 0:
+            repeat = "none_passed"
+        else:
+            repeat = "mixed"
+        measures[name] = dict(passes=passed, graded=len(results), planned=len(trials),
+                              repeat=repeat)
+    # Preserve the original summary keys for consumers of the first pilot.
+    return dict(passes=measures["overall_reliability"]["passes"], planned=len(trials),
+                outcomes=[t["outcome"] for t in trials], measures=measures, trials=trials)
+
+
 def report(folder):
     plan, attempts, fingerprint = prepare(folder)
     key, packet = read(folder / "key.json"), read(folder / "review.json")
@@ -100,7 +133,8 @@ def report(folder):
             or sorted(mapping.values()) != expected):
         raise ValueError("Review no longer matches the frozen attempts.")
     facts = validate(read(CASE))
-    outcomes = [a["status"] for a in attempts]
+    trials = [dict(attempt=i, outcome=a["status"], grades=None)
+              for i, a in enumerate(attempts, 1)]
     for code, i in mapping.items():
         row = packet[code]
         if row["response"] != attempts[i]["response"]:
@@ -109,13 +143,14 @@ def report(folder):
             raise ValueError(f"Pending review {code}.")
         if not isinstance(row["notes"], str) or not row["notes"].strip():
             raise ValueError(f"Explain review {code}.")
-        correct = all(row[k] == v for k, v in facts.items())
-        outcomes[i] = "pass" if correct and row["evidence_limit"] else "fail"
-    summary = {}
-    for p in range(3):
-        group = [v for v, prompt in zip(outcomes, plan["order"]) if prompt == p]
-        summary[f"P{p+1}"] = dict(passes=group.count("pass"), planned=len(group), outcomes=group)
-    return summary
+        grades = grade(row, facts)
+        trials[i]["grades"] = grades
+        trials[i]["outcome"] = "pass" if grades["overall_reliability"] else "fail"
+    return {
+        f"P{p+1}": summarize([trial for trial, prompt_index in zip(trials, plan["order"])
+                             if prompt_index == p])
+        for p in range(3)
+    }
 
 
 def main():

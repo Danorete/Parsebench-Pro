@@ -109,3 +109,60 @@ class PilotTest(unittest.TestCase):
         for key, value in [("January", 0), ("cause_established", True)]:
             with self.assertRaises(ValueError):
                 pilot.validate({**case, "expected": {**case["expected"], key: value}})
+
+    def test_repeated_correct_math_with_unsupported_explanations(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        for row in packet.values():
+            row["evidence_limit"] = False
+        edit(self.review, **packet)
+        for group in pilot.report(self.path).values():
+            m = group["measures"]
+            self.assertEqual(m["numerical_accuracy"]["repeat"], "all_passed")
+            self.assertEqual(m["evidence_based_reasoning"]["passes"], 0)
+            self.assertEqual(m["overall_reliability"]["repeat"], "none_passed")
+            self.assertEqual(group["passes"], 0)
+
+    def test_correct_checks_must_coincide(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        indices = pilot.read(self.path / "key.json")["mapping"]
+        order = pilot.read(self.path / "plan.json")["order"]
+        first_group = sorted(i for i, p in enumerate(order) if p == 0)
+        for code, i in indices.items():
+            if i == first_group[0]:
+                packet[code]["January"] = 1999
+            if i == first_group[1]:
+                packet[code]["largest_decline"] = "South"
+        edit(self.review, **packet)
+        report = pilot.report(self.path)
+        group = report["P1"]
+        self.assertEqual([t["attempt"] for t in group["trials"]], [i+1 for i in first_group])
+        self.assertEqual(group["outcomes"], ["fail", "fail", "pass"])
+        self.assertEqual([group["measures"][k]["passes"] for k in pilot.MEASURES], [2, 2, 1])
+        self.assertTrue(all(m["repeat"] == "mixed" for m in group["measures"].values()))
+        self.assertEqual(report["P2"]["passes"], 3)
+        self.assertFalse(group["trials"][1]["grades"]["checks"]["largest_decline"])
+
+    def test_timeout_does_not_become_a_reasoning_error(self):
+        self.complete()
+        edit(self.path / "1.json", status="timeout", response="")
+        pilot.blind(self.path)
+        self.score()
+        p = pilot.read(self.path / "plan.json")["order"][0]
+        group = pilot.report(self.path)[f"P{p+1}"]
+        self.assertIsNone(group["trials"][0]["grades"])
+        for m in group["measures"].values():
+            self.assertEqual(m, dict(passes=2, graded=2, planned=3, repeat="incomplete"))
+
+    def test_no_answers(self):
+        self.complete()
+        for i in range(1, 10):
+            edit(self.path / f"{i}.json", status="refusal")
+        pilot.blind(self.path)
+        for group in pilot.report(self.path).values():
+            self.assertEqual(group["passes"], 0)
+            self.assertEqual(group["measures"]["overall_reliability"]["graded"], 0)
+            self.assertEqual(group["measures"]["numerical_accuracy"]["repeat"], "incomplete")

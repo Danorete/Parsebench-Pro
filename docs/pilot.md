@@ -5,14 +5,14 @@ Use the public development case for setup. Create separate unseen tasks before m
 1. Select one available model. Record the requested and served versions if known, access method, reasoning setting, tools, date and price. Set a spending cap before making any paid calls.
 2. In a new session for each attempt, provide only the sales rows, currency and one prompt. Never include the key. Shuffle the three phrasings across three trials each. Keep all other settings fixed.
 3. Save every response, timeout and refusal. Record duration, token use and price when available. Missing cost remains unknown.
-4. Verify both totals and the region against the key. A blinded human reviewer checks that the answer distinguishes the regional contribution from an unsupported explanation of why demand changed. Require all four checks for a pass.
+4. Verify both totals and the region against the key. A blinded human reviewer checks that the answer distinguishes the regional contribution from an unsupported explanation of why sales changed. Require all four checks for a pass.
 5. Show counts out of three for each phrasing and inspect disagreements. Compare variation within a phrasing with variation across phrasings. Nine attempts on one problem are a feasibility check only.
 
 Keep experiments that add extra requirements separate from paraphrase tests. Publish the protocol and any corrections alongside findings. No automatic provider calls or paid services are configured.
 
 ## Running the offline pilot
 
-Draft dated 23 December 2026. The [research log](research-log.md) explains the proposed scoring choices. Before collection, settle borderline examples with a human reviewer and record the chosen model, settings and protocol revision. Use only an already included interface with no added spending. Stop if a payment is required. No model calls are made by these commands.
+Draft dated 23 December 2026. The [research log](research-log.md#decision-to-report-three-grades) records the three approved measures and the proposed interpretation of each check. Before collection, settle borderline examples with a human reviewer and record the chosen model, settings and protocol revision. Use only an already included interface with no added spending. Stop if a payment is required. No model calls are made by these commands.
 
 From the repository root with Python 3.11 or newer, replace the example model and settings with the actual conditions.
 
@@ -37,3 +37,19 @@ The North went from $1,200 to $900 and the South from $800 to $900. Keep each re
 - Write a short reason in notes for each verdict. Flag uncertainty for adjudication before finalizing. Null means review is pending.
 
 All four checks must pass. Compare the three counts out of three and inspect errors before drawing conclusions. Repeatability of an incorrect answer is still a failure. Avoid rankings, significance claims and generalizations beyond this table.
+
+## Reading the three grades
+
+The report groups results by phrasing (P1, P2 and P3 in the order listed in the fixture). Each group contains three attempts in collection order. Each graded answer retains the four checks so a reviewer can trace a failed grade to a particular mistake.
+
+| Measure | What earns a pass |
+| --- | --- |
+| Numerical accuracy | Both monthly totals match the key. |
+| Evidence-based reasoning | The answer identifies the region responsible for the largest decline and explains the limits on what can be inferred about the cause. |
+| Overall reliability | Both preceding grades pass on the same attempt. |
+
+A math error and an unsupported claim on different attempts can yield 2/3 on each component yet only 1/3 overall. Never average the component scores. A different choice of words can earn the same grade. The report measures repeatability of passing the checks, not identical text or identical errors.
+
+Under each measure, `passes` counts successes, `graded` counts reviewed answers and `planned` stays at three. Show passes out of planned attempts alongside the number graded. Two passes and a timeout means two successes in three attempts with two answers graded. The timeout has no numerical or reasoning grade. Pending attempts and unfinished reviews still block reporting.
+
+The `repeat` field summarizes each measure separately. `all_passed` means three successes, `mixed` means one or two successes across three graded answers, and `none_passed` means all three graded answers failed. `incomplete` takes priority whenever fewer than three answers could be graded. These labels describe observed results only. A run of three successes cannot establish a future success probability.
