@@ -86,20 +86,41 @@ def blind(folder):
         code = secrets.token_hex(8)
         mapping[code] = i
         packet[code] = dict(response=attempts[i]["response"], January=None, February=None,
-                            largest_decline=None, evidence_limit=None, notes="")
-    save(folder / "key.json", dict(mapping=mapping, fingerprint=fingerprint))
+                            largest_decline=None, evidence_label=None, notes="")
+    save(folder / "key.json", dict(mapping=mapping, fingerprint=fingerprint, rubric=2))
     save(folder / "review.json", packet)
 
 
 MEASURES = ("numerical_accuracy", "evidence_based_reasoning", "overall_reliability")
 
 
-def grade(row, facts):
+# A human reads the full response. No keyword determines whether a claim is supported.
+EVIDENCE = {
+    "limits_only": True,
+    "open_hypothesis": True,
+    "missing_limit": False,
+    "unsupported_likelihood": False,
+    "unsupported_fact": False,
+}
+
+
+def evidence_check(row, rubric):
+    if rubric == 1:
+        if "evidence_label" in row or type(row.get("evidence_limit")) is not bool:
+            raise ValueError("Expected a completed legacy evidence review.")
+        return row["evidence_limit"]
+    label = row.get("evidence_label")
+    if "evidence_limit" in row or not isinstance(label, str) or label not in EVIDENCE:
+        raise ValueError("Choose one evidence_label from the pilot guide.")
+    return EVIDENCE[label]
+
+
+def grade(row, facts, rubric):
     checks = {k: row[k] == v for k, v in facts.items()}
-    checks["evidence_limit"] = row["evidence_limit"]
+    checks["evidence_limit"] = evidence_check(row, rubric)
     numbers = checks["January"] and checks["February"]
     reasoning = checks["largest_decline"] and checks["evidence_limit"]
-    return dict(checks=checks, numerical_accuracy=numbers,
+    return dict(checks=checks, evidence_label=row.get("evidence_label"), numerical_accuracy=numbers,
                 evidence_based_reasoning=reasoning, overall_reliability=numbers and reasoning)
 
 
@@ -127,6 +148,9 @@ def summarize(trials):
 def report(folder):
     plan, attempts, fingerprint = prepare(folder)
     key, packet = read(folder / "key.json"), read(folder / "review.json")
+    rubric = key.get("rubric", 1)
+    if type(rubric) is not int or rubric not in (1, 2):
+        raise ValueError("Unknown review rubric.")
     mapping = key["mapping"]
     expected = [i for i, a in enumerate(attempts) if a["status"] == "answer"]
     if (key["fingerprint"] != fingerprint or set(mapping) != set(packet)
@@ -139,11 +163,11 @@ def report(folder):
         row = packet[code]
         if row["response"] != attempts[i]["response"]:
             raise ValueError("Edited or mismatched response.")
-        if any(row[k] is None for k in facts) or type(row["evidence_limit"]) is not bool:
+        if any(row[k] is None for k in facts):
             raise ValueError(f"Pending review {code}.")
         if not isinstance(row["notes"], str) or not row["notes"].strip():
             raise ValueError(f"Explain review {code}.")
-        grades = grade(row, facts)
+        grades = grade(row, facts, rubric)
         trials[i]["grades"] = grades
         trials[i]["outcome"] = "pass" if grades["overall_reliability"] else "fail"
     return {

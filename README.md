@@ -55,6 +55,12 @@ Suppose an AI says a price cut *could* explain the drop. Should that count as in
 
 [Why I designed the explanation this way](docs/origin.md#the-growing-iceberg-of-knowledge)
 
+## What would I check next?
+
+“The North usually loses sales in February” would invent a history this table doesn't contain. “Does the North usually lose sales in February?” is a question someone could investigate.
+
+An answer can earn full credit by explaining what the data leave unknown. It can also suggest a way to investigate. [The next research question](docs/analytical-judgment.md) is whether that suggestion helps someone make a better decision while recognizing what remains uncertain.
+
 ## Would I trust the answer twice?
 
 An AI can get the math right every time and still make up a reason for a sales drop. Parsebench Pro grades each answer three ways and shows what happened on all three tries for each wording.

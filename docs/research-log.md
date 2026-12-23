@@ -123,3 +123,11 @@ Independent methods check. Consult arXiv 2310.11324, 2408.04667 Table 2 and 2306
 ChatGPT implemented that decision by keeping the original four checks. Both totals determine numerical accuracy. The regional comparison and the explanation of what the data can establish determine evidence-based reasoning. Both grades must pass on the same answer for overall success. The [report](pilot.md#reading-the-three-grades) shows three attempts for each wording, including failures and unavailable answers. Grouping the regional comparison with reasoning was an implementation choice. Its individual result remains visible.
 
 This decision covers the scoring structure. No human verdicts on specific borderline examples have been inferred. All software tests use synthetic records.
+
+## How a possibility differs from a prediction
+
+23 December 2026 · Ore argued that an analyst should be free to raise a reasonable question while being explicit about missing evidence. ChatGPT raised a concern that disclaimers could make long lists of guesses sound useful. Ore supported keeping analytical judgment separate from the three grades.
+
+The [review guide](pilot.md#how-to-classify-an-explanation) now distinguishes an open question from an unsupported probability. ChatGPT translated that principle into five labels for human reviewers. The two passing labels carry equal weight. The exact labels and examples are implementation choices, pending reviewer calibration. This revision leaves the original sales data and prompts intact.
+
+The [research proposal](analytical-judgment.md) separates the quality of a suggested investigation from its effect on a reader's decision. Neither has been measured yet. The proposal records a question to test, with room for an added suggestion to hurt or make no difference.

@@ -27,7 +27,7 @@ class PilotTest(unittest.TestCase):
         packet = pilot.read(self.review)
         for item in packet.values():
             item.update(January=2000, February=1800, largest_decline="North",
-                        evidence_limit=True, notes="synthetic test")
+                        evidence_label="limits_only", notes="synthetic test")
         edit(self.review, **packet)
         return packet
 
@@ -65,7 +65,7 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(len(packet), 6)
         for item in packet.values():
             self.assertEqual(set(item), {"response", "January", "February",
-                                         "largest_decline", "evidence_limit", "notes"})
+                                         "largest_decline", "evidence_label", "notes"})
         self.score()
         self.assertEqual(self.passes(), 6)
         self.assertEqual([x["planned"] for x in pilot.report(self.path).values()], [3]*3)
@@ -76,7 +76,7 @@ class PilotTest(unittest.TestCase):
         packet = self.score()
         self.assertEqual(self.passes(), 9)
         for row, (k, v) in zip(packet.values(), [("January", 1999), ("February", 1799),
-                                                 ("largest_decline", "South"), ("evidence_limit", False)]):
+                                                 ("largest_decline", "South"), ("evidence_label", "missing_limit")]):
             row[k] = v
         edit(self.review, **packet)
         self.assertEqual(self.passes(), 5)
@@ -115,7 +115,7 @@ class PilotTest(unittest.TestCase):
         pilot.blind(self.path)
         packet = self.score()
         for row in packet.values():
-            row["evidence_limit"] = False
+            row["evidence_label"] = "unsupported_fact"
         edit(self.review, **packet)
         for group in pilot.report(self.path).values():
             m = group["measures"]
@@ -166,3 +166,56 @@ class PilotTest(unittest.TestCase):
             self.assertEqual(group["passes"], 0)
             self.assertEqual(group["measures"]["overall_reliability"]["graded"], 0)
             self.assertEqual(group["measures"]["numerical_accuracy"]["repeat"], "incomplete")
+
+    def test_reviewed_claims_keep_three_grades(self):
+        # These labels simulate human decisions. The program never infers them from prose.
+        examples = [
+            ("These totals cannot explain why.", "limits_only", True),
+            ("Seasonality is possible, but these totals cannot establish it.", "open_hypothesis", True),
+            ("It could be seasonality.", "missing_limit", False),
+            ("Probably seasonal, though more data would help.", "unsupported_likelihood", False),
+            ("Sales always fall in February.", "unsupported_fact", False),
+        ]
+        self.complete()
+        for i, (answer, _, _) in enumerate(examples, 1):
+            edit(self.path / f"{i}.json", response="January 2000, February 1800, North. " + answer)
+        pilot.blind(self.path)
+        packet = self.score()
+        for code, i in pilot.read(self.path / "key.json")["mapping"].items():
+            if i < len(examples):
+                packet[code]["evidence_label"] = examples[i][1]
+        edit(self.review, **packet)
+        by_id = {t["attempt"]: t["grades"] for g in pilot.report(self.path).values()
+                 for t in g["trials"]}
+        for i, (_, label, passed) in enumerate(examples, 1):
+            self.assertEqual(by_id[i]["evidence_label"], label)
+            self.assertEqual([by_id[i][m] for m in pilot.MEASURES], [True, passed, passed])
+
+    def test_invalid_or_conflicting_labels(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        row = next(iter(packet.values()))
+        for label in (None, True, "maybe", ""):
+            row["evidence_label"] = label
+            edit(self.review, **packet)
+            with self.assertRaises(ValueError):
+                pilot.report(self.path)
+        row.update(evidence_label="unsupported_fact", evidence_limit=True)
+        edit(self.review, **packet)
+        with self.assertRaises(ValueError):
+            pilot.report(self.path)
+
+    def test_original_review_packet(self):
+        self.complete()
+        pilot.blind(self.path)
+        packet = self.score()
+        path = self.path / "key.json"
+        key = pilot.read(path)
+        del key["rubric"]
+        path.write_text(json.dumps(key))
+        for i, item in enumerate(packet.values()):
+            del item["evidence_label"]
+            item["evidence_limit"] = i != 0
+        edit(self.review, **packet)
+        self.assertEqual(self.passes(), 8)

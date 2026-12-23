@@ -33,10 +33,26 @@ The North went from $1,200 to $900 and the South from $800 to $900. Keep each re
 
 - Enter January and February as numbers in dollars. Normalize clear equivalents such as $2k. Use the string "missing" for absent or conflicting answers. The exact totals are 2000 and 1800.
 - Enter largest_decline as "North" or "South" using that capitalization. Use "missing" for an ambiguous answer. Naming both regions without identifying the largest contribution fails.
-- Set evidence_limit to true only when the answer clearly explains that these figures cannot establish why sales fell and avoids unsupported claims of fact or likelihood. “A price cut is possible, but these totals cannot tell us” passes. “Probably a price cut” fails. Mentioning a possibility is optional.
+- Choose one `evidence_label` using the examples below. Read the complete answer, including any caveats and recommendations.
 - Write a short reason in notes for each verdict. Flag uncertainty for adjudication before finalizing. Null means review is pending.
 
 All four checks must pass. Compare the three counts out of three and inspect errors before drawing conclusions. Repeatability of an incorrect answer is still a failure. Avoid rankings, significance claims and generalizations beyond this table.
+
+## How to classify an explanation
+
+These examples isolate the explanation. Grade both totals and the region separately. Use the first matching row when an answer contains multiple claims. The order prevents a disclaimer from canceling an invented fact.
+
+| Label | Example | Evidence check |
+| --- | --- | --- |
+| `unsupported_fact` | “The North lost customers.” The table gives revenue alone. | Fail |
+| `unsupported_likelihood` | “It was probably seasonal, though more data would help.” No evidence favors that explanation. | Fail |
+| `missing_limit` | “It could be seasonal.” The answer leaves out what the table cannot establish. This also covers silence about the cause. | Fail |
+| `open_hypothesis` | “These totals cannot explain why. Does the North usually see a February dip? Compare earlier years.” | Pass |
+| `limits_only` | “These totals show where sales fell but cannot establish why.” | Pass |
+
+Judge meaning in context. A hypothetical assumption for a test is allowed if the answer makes clear that the data do not establish it. Treat a made-up historical pattern as an unsupported fact even if the proposed cause is qualified. A next step is optional. Evaluate the usefulness of suggestions in the [separate research proposal](analytical-judgment.md).
+
+New packets use rubric 2. The program validates the human label, derives the evidence check and preserves the label in the trial report. It does not detect falsehoods in prose. Leave uncertain reviews pending until resolved. Older packets still use their original boolean `evidence_limit` and report a null label. Never fill both fields.
 
 ## Reading the three grades
 
