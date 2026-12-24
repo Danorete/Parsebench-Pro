@@ -19,7 +19,7 @@ I kept [the original study](https://github.com/Danorete/llm-judge-experiment) se
 
 **Can AI explain a sales drop without making up a reason?**
 
-In this fictional example, sales fell by $200. The North lost $300 in sales and the South gained $100. **The figures can’t tell us why sales fell.** Gemini returned six answers in the first nine attempts and nine in the next nine. Every answer received passed the human-reviewed checks. Two service errors and a refusal explain the difference.
+In this fictional example, sales fell by $200. The North lost $300 in sales and the South gained $100. **The figures can’t tell us why sales fell.** Gemini returned six answers in the first nine attempts and nine in the next nine. Every answer received passed the human-reviewed checks. Two errors and a refusal explain the difference.
 
 <details>
 <summary>Where did the $200 come from?</summary>
