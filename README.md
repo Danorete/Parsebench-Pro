@@ -3,7 +3,7 @@
 How reliably can AI help people do everyday work, and how much does phrasing matter?
 
 **Active study · [Sales pilot, methodology 1.0](https://github.com/Danorete/Parsebench-Pro/blob/ac145628a6c315a0e02f2f632dcc03bd7fa9dc8d/docs/pilot.md)**  
-Frozen 23 December 2026. One fictional table, one model, nine attempts. No live results yet.
+Frozen 23 December 2026. Two runs on one fictional table. [Read the Live 01 and Live 02 results](docs/results/live02.md).
 
 ## How it started
 
@@ -19,7 +19,7 @@ I kept [the original study](https://github.com/Danorete/llm-judge-experiment) se
 
 **Can AI explain a sales drop without making up a reason?**
 
-In this fictional example, sales fell by $200. The North lost $300 in sales and the South gained $100. **The figures can’t tell us why sales fell.** This is the answer I’ll check against. No AI system has taken this test yet.
+In this fictional example, sales fell by $200. The North lost $300 in sales and the South gained $100. **The figures can’t tell us why sales fell.** Gemini returned six answers in the first nine attempts and nine in the next nine. Every answer received passed the human-reviewed checks. Two service errors and a refusal explain the difference.
 
 <details>
 <summary>Where did the $200 come from?</summary>
@@ -35,15 +35,15 @@ The South’s gain offset part of the North’s loss. The [original sales figure
 </details>
 
 <details>
-<summary>How will I test the AI’s answer?</summary>
+<summary>How did I test the AI’s answer?</summary>
 
-I’ll ask the same question three ways, three times each. A passing answer must get both monthly totals right, identify the North and explain why the cause is unknown. A human reviewer also checks every extra fact. An answer that incorrectly says the South fell fails reasoning even if both monthly totals are correct. Nine attempts on one example can’t establish how the system handles other problems.
+Each run used three wordings, three times each. A passing answer must get both monthly totals right, identify the North and explain why the cause is unknown. A human reviewer also checks every extra fact. An answer that incorrectly says the South fell fails reasoning even if both monthly totals are correct. Nine attempts on one example can’t establish how the system handles other problems.
 
 To verify the answer key, run this from the project folder with Python 3.
 
     python3 check.py
 
-The [checker](check.py) verifies the monthly totals and the region with the largest drop. It doesn’t call an AI or grade its reasoning. The [pilot plan](docs/pilot.md) explains how each attempt will be reviewed.
+The [checker](check.py) verifies the monthly totals and the region with the largest drop. It doesn’t call an AI or grade its reasoning. The [pilot plan](docs/pilot.md) explains how each attempt was reviewed.
 
 </details>
 
@@ -85,7 +85,7 @@ The [research log](docs/research-log.md) explains where ChatGPT and Perplexity d
     python3 check.py
     python3 -m unittest -v
 
-The tests use invented responses. No performance results are available yet.
+The tests use invented responses. The [live findings](docs/results/live02.md) come from separate human-reviewed runs.
 
 ## Reproduce the frozen version
 
