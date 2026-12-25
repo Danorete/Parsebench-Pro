@@ -1,0 +1,176 @@
+{
+  "protocol": {
+    "version": "sales-001-v1.0",
+    "rubric": 3,
+    "digest": "000c0a6009aa6e9a99a9b8a52eb172a7d7dfb7d6abdb6254a2432fcc0bafa01b"
+  },
+  "runs": {
+    "live01": {
+      "P1": {
+        "passes": 3,
+        "planned": 3,
+        "outcomes": {
+          "pass": 3
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "evidence_based_reasoning": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "overall_reliability": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          }
+        }
+      },
+      "P2": {
+        "passes": 0,
+        "planned": 3,
+        "outcomes": {
+          "error": 2,
+          "refusal": 1
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 0,
+            "graded": 0,
+            "planned": 3,
+            "repeat": "incomplete"
+          },
+          "evidence_based_reasoning": {
+            "passes": 0,
+            "graded": 0,
+            "planned": 3,
+            "repeat": "incomplete"
+          },
+          "overall_reliability": {
+            "passes": 0,
+            "graded": 0,
+            "planned": 3,
+            "repeat": "incomplete"
+          }
+        }
+      },
+      "P3": {
+        "passes": 3,
+        "planned": 3,
+        "outcomes": {
+          "pass": 3
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "evidence_based_reasoning": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "overall_reliability": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          }
+        }
+      }
+    },
+    "live02": {
+      "P1": {
+        "passes": 3,
+        "planned": 3,
+        "outcomes": {
+          "pass": 3
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "evidence_based_reasoning": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "overall_reliability": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          }
+        }
+      },
+      "P2": {
+        "passes": 3,
+        "planned": 3,
+        "outcomes": {
+          "pass": 3
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "evidence_based_reasoning": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "overall_reliability": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          }
+        }
+      },
+      "P3": {
+        "passes": 3,
+        "planned": 3,
+        "outcomes": {
+          "pass": 3
+        },
+        "measures": {
+          "numerical_accuracy": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "evidence_based_reasoning": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          },
+          "overall_reliability": {
+            "passes": 3,
+            "graded": 3,
+            "planned": 3,
+            "repeat": "all_passed"
+          }
+        }
+      }
+    }
+  }
+}
