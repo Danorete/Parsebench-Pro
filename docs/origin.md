@@ -300,4 +300,16 @@ I decided to keep the rules for this run and [record the ambiguity](ideas/v2-rev
 
 I started this experiment worried that an AI might make a claim the numbers couldn’t support. I hadn’t thought about how easily I could do the same thing with a dropdown.
 
+## What I want to remember six months from now
+
+When ChatGPT suggested building a way for other people to reproduce the experiment, my first thought was about time. I already had the files. Why spend hours organizing them after every experiment when I could finish building the project and come back to them?
+
+Then I looked at what I actually had. In my first review, five answers had the exact same note. I’d picked one explanation label four times and a different one the fifth time. Claude caught that in its audit. I could open the file and see what I picked. The note couldn’t tell me why I made a different choice.
+
+GitHub Copilot pointed out a second gap. Someone reading the public project could see six answers that passed. How would they know I’d asked nine times? The records of the other three attempts were in a separate private archive. That difference matters to someone deciding whether they can count on getting an answer.
+
+I still want time to build. The compromise I reached with ChatGPT is to save the evidence as I go and [review the method](reviews/v1.md) when I’m ready to change how I grade. If I find something that could change a result, I’ll look at it sooner.
+
+There are two questions I want a reader to be able to ask. “If I use your rules on the answers you saved, do I get your numbers?” And “If I ask the AI again today, will it do the same thing?” I can check the first one with the files I have. The second takes another experiment.
+
 *Continue to the [research charter](research-charter.md) and [pilot protocol](pilot.md).*
