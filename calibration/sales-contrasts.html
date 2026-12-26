@@ -2,6 +2,7 @@
 <title>Parsebench Pro · Sales contrasts</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;background:#f7f6ef;color:#202f28;font:16px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav{justify-content:space-between}header,b,summary{color:#174e3c}small,.eyebrow{font-weight:650;color:#79502c}.eyebrow{letter-spacing:.12em;font-size:12px}h1,h2,blockquote{font:normal 2.3rem/1.16 Georgia,serif;margin:15px 0}h2{font-size:1.55rem}p{margin:9px 0}section,article{background:white;border:1px solid #d9ded5;border-radius:14px;padding:20px;margin:14px 0}blockquote{font-size:1.35rem;line-height:1.45;background:#e4ede6;padding:18px;border-left:4px solid #245740}[hidden]{display:none!important}label{display:block;font-weight:550;margin:9px 0}select,button,textarea{font:inherit;color:inherit;background:white;border:1px solid #82978a;padding:9px;border-radius:7px;max-width:100%}textarea,select{width:100%;display:block;margin-top:5px}button,summary,select{cursor:pointer}button:disabled{opacity:.4;cursor:default}.primary{background:#174e3c;color:white}summary{font-weight:650}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.grid label{font-size:.94rem}small{display:block;font-weight:400}#status{color:#854212;font-weight:600}progress{width:100%;accent-color:#174e3c}article p{white-space:pre-wrap;overflow-wrap:anywhere}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b47b2d}@media(max-width:620px){body{padding:14px}section,article{padding:13px}.grid{grid-template-columns:1fr}h1{font-size:1.9rem}}
+mark{background:#f2d592;color:#202f28;box-decoration-break:clone}#highlights{padding:0;list-style:none}#highlights li{border-top:1px solid #d9ded5;padding:12px 0}#highlights .row{justify-content:space-between}#highlights textarea{min-height:60px}#highlight-status{min-height:1.5em;color:#79502c}#review-tools{margin-top:14px}#status{white-space:pre-wrap}
 </style>
 <header><b>Parsebench Pro · V2</b>Sales calibration / 02</header>
 <main><h1>What does the evidence support?</h1>
@@ -9,8 +10,10 @@
 <section id="review">
 <b id="step"></b><progress id="meter" max="10"></progress>
 <blockquote tabindex="-1" id="quote"></blockquote>
-<p>Select words in the statement to highlight the part that informed your choice.</p>
-<button id="clear">Clear highlight</button>
+<p>Select words in the statement to add a highlight. Repeat for other passages, or use Add selection after selecting text. Highlights are optional and do not change your grade.</p>
+<div class="row"><button id="add" type="button">Add selection</button><button id="clear" type="button">Clear all highlights</button><b id="highlight-count"></b></div>
+<small id="highlight-status" role="status" aria-live="polite"></small>
+<ol id="highlights" aria-label="Your highlights"></ol>
 <form id="form">
 <label>Which reading fits the whole statement?<select id="label" required></select></label>
 <label id="extra" hidden>What specifically was unclear?
@@ -20,8 +23,9 @@
 </form></section>
 <div id="results" hidden><h2>Compare your readings</h2>
 <p>These are draft interpretations. A difference invites discussion. Your choices stay unchanged.</p>
-<button id="save">Export review</button> <button id="again">Start over</button><div id="cards"></div></div>
-<small id="status">Progress is saved in this browser when available.</small></main>
+<button id="again">Start over</button><div id="cards"></div></div>
+<div id="review-tools" class="row"><button id="save" type="button">Export review</button><button id="import" type="button">Import review</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+<small id="status" role="status">Progress is saved in this browser when available.</small></main>
 <script type="application/json" id="suite">
 {
   "version": "sales-contrast-01",
@@ -131,41 +135,129 @@ const {version,context,items,labels,pairs}=JSON.parse($('suite').textContent)
 $('facts').textContent=context
 $('label').add(new Option('Choose a reading…',''))
 for(const [key,value] of Object.entries(labels))$('label').add(new Option(value,key))
-let state={version,index:0,answers:items.map(([id])=>({id,label:'',note:'',source:'',span:null}))}
+const categories={'':'Uncategorized',evidence:'Supported evidence',uncertainty:'Uncertainty or limit',hypothesis:'Possible explanation',unsupported:'Unsupported claim or likelihood',ambiguity:'Ambiguous wording',other:'Other'}
+const sourceValues=Array.from($('source').options,o=>o.value)
+const fresh=()=>({version,annotation_version:2,index:0,answers:items.map(([id])=>({id,label:'',note:'',source:'',spans:[]}))})
+const overlaps=(a,b)=>a.start<b.end&&b.start<a.end
+function validSpan(span,text){
+ return span && Number.isInteger(span.start) && Number.isInteger(span.end) &&
+  span.start>=0 && span.end>span.start && span.end<=text.length &&
+  typeof span.text==='string' && !!span.text.trim() && text.slice(span.start,span.end)===span.text &&
+  (span.category===undefined||Object.hasOwn(categories,span.category)) &&
+  (span.note===undefined||typeof span.note==='string')
+}
+function normalize(review){
+ if(!review||review.version!==version||![undefined,2].includes(review.annotation_version)||
+    !Array.isArray(review.answers)||review.answers.length!==items.length||
+    !Number.isInteger(review.index)||review.index<0||review.index>items.length)throw Error('Review does not match this exercise or format.')
+ const answers=review.answers.map((a,i)=>{
+  if(!a||a.id!==items[i][0]||typeof a.label!=='string'||(a.label!==''&&!Object.hasOwn(labels,a.label))||
+     (i<review.index&&!a.label)||typeof a.note!=='string'||!sourceValues.includes(a.source))throw Error('Invalid answer for '+items[i][0]+'.')
+  if(review.annotation_version===undefined&&Object.hasOwn(a,'spans'))throw Error('Missing annotation format version.')
+  const raw=review.annotation_version===2?a.spans:(a.span==null?[]:[a.span])
+  if(!Array.isArray(raw)||raw.some(span=>!validSpan(span,items[i][1])))throw Error('Invalid highlight for '+a.id+'.')
+  const spans=raw.map(s=>({start:s.start,end:s.end,text:s.text,category:s.category??'',note:s.note??''})).sort((a,b)=>a.start-b.start)
+  if(spans.some((s,j)=>j>0&&overlaps(spans[j-1],s)))throw Error('Overlapping highlights for '+a.id+'.')
+  return {id:a.id,label:a.label,note:a.note,source:a.source,spans}
+ })
+ return {version,annotation_version:2,index:review.index,answers}
+}
+let state=fresh(),storageBlocked=false
 try{
- const old=JSON.parse(localStorage.getItem(version))
- if(old?.version===version && old.answers?.length===items.length && old.answers.every((a,i)=>a.id===items[i][0]) && Number.isInteger(old.index) && old.index>=0 && old.index<=items.length)state=old
-}catch{}
+ const saved=localStorage.getItem(version)
+ if(saved!==null)state=normalize(JSON.parse(saved))
+}catch{
+ storageBlocked=true
+ $('status').textContent='Saved progress could not be read. It has not been overwritten. Export this session or import a valid review.'
+}
 const current=()=>state.answers[state.index]
 function persist(){
+ if(storageBlocked)return
  try{localStorage.setItem(version,JSON.stringify(state))}
- catch{$('status').textContent='Browser storage unavailable. Finish before closing the tab.'}
+ catch{$('status').textContent='Browser storage unavailable. Export before closing the tab.'}
 }
+function highlightMessage(text){$('highlight-status').textContent=text}
 function draw(){
- const q=$('quote'),text=items[state.index][1],span=current().span
- q.textContent=text
- $('clear').disabled=!span
- if(!span)return
- const mark=document.createElement('mark')
- mark.textContent=text.slice(span.start,span.end)
- q.replaceChildren(text.slice(0,span.start),mark,text.slice(span.end))
+ const q=$('quote'),text=items[state.index][1],spans=current().spans
+ q.replaceChildren()
+ let cursor=0
+ for(const span of spans){
+  q.append(document.createTextNode(text.slice(cursor,span.start)))
+  const mark=document.createElement('mark')
+  mark.textContent=span.text
+  q.append(mark)
+  cursor=span.end
+ }
+ q.append(document.createTextNode(text.slice(cursor)))
+ $('clear').disabled=!spans.length
+ $('highlight-count').textContent=spans.length+' highlight'+(spans.length===1?'':'s')
+ const list=$('highlights')
+ list.replaceChildren()
+ spans.forEach((span,i)=>{
+  const li=document.createElement('li'),head=document.createElement('div'),quote=document.createElement('b'),remove=document.createElement('button')
+  head.className='row'
+  quote.textContent=(i+1)+'. “'+span.text+'”'
+  remove.type='button'
+  remove.textContent='Remove'
+  remove.setAttribute('aria-label','Remove highlight '+(i+1))
+  remove.onclick=()=>{
+   spans.splice(i,1)
+   draw();persist();highlightMessage('Highlight removed.')
+   const next=list.querySelectorAll('button')[i]||list.querySelector('button')||$('add')
+   next.focus()
+  }
+  head.append(quote,remove)
+  const categoryLabel=document.createElement('label'),category=document.createElement('select')
+  categoryLabel.textContent='Category (optional)'
+  for(const [key,value] of Object.entries(categories))category.add(new Option(value,key))
+  category.value=span.category
+  category.setAttribute('aria-label','Category for highlight '+(i+1))
+  category.onchange=()=>{span.category=category.value;persist()}
+  categoryLabel.append(category)
+  const noteLabel=document.createElement('label'),note=document.createElement('textarea')
+  noteLabel.textContent='Why this wording matters (optional)'
+  note.value=span.note
+  note.setAttribute('aria-label','Reason for highlight '+(i+1))
+  note.oninput=()=>{span.note=note.value;persist()}
+  noteLabel.append(note)
+  li.append(head,categoryLabel,noteLabel)
+  list.append(li)
+ })
 }
-function capture(){
+function capture(explicit=false){
+ if(state.index===items.length)return
  const sel=getSelection(),q=$('quote')
- if(sel.isCollapsed||!sel.rangeCount||!q.contains(sel.anchorNode)||!q.contains(sel.focusNode))return
+ if(!sel||sel.isCollapsed||!sel.rangeCount||!q.contains(sel.anchorNode)||!q.contains(sel.focusNode)){
+  if(explicit)highlightMessage('Select text within the statement first.')
+  return
+ }
  const range=sel.getRangeAt(0),prefix=document.createRange()
  prefix.selectNodeContents(q)
  prefix.setEnd(range.startContainer,range.startOffset)
- const start=prefix.toString().length,text=range.toString()
- if(!text.trim())return
- current().span={start,end:start+text.length,text}
+ const text=range.toString(),start=prefix.toString().length
+ const span={start,end:start+text.length,text,category:'',note:''}
+ if(!validSpan(span,items[state.index][1]))return
+ const spans=current().spans
+ if(spans.some(s=>s.start===span.start&&s.end===span.end)){
+  highlightMessage('That text is already highlighted.')
+ }else if(spans.some(s=>overlaps(s,span))){
+  highlightMessage('Highlights cannot overlap. Remove the existing highlight or select a separate passage.')
+ }else{
+  spans.push(span)
+  spans.sort((a,b)=>a.start-b.start)
+  draw();persist();highlightMessage('Highlight added.')
+ }
  sel.removeAllRanges()
- draw()
- persist()
 }
-$('quote').onpointerup=()=>setTimeout(capture,0)
-$('quote').onkeyup=capture
-$('clear').onclick=()=>{current().span=null;draw();persist()}
+$('quote').onpointerup=e=>{if(e.pointerType!=='touch'){const index=state.index;setTimeout(()=>{if(state.index===index)capture()},0)}}
+$('quote').onkeyup=()=>capture()
+$('add').onpointerdown=e=>e.preventDefault()
+$('add').onclick=()=>capture(true)
+$('clear').onclick=()=>{
+ current().spans.length=0
+ draw();persist();highlightMessage('All highlights cleared.')
+ $('add').focus()
+}
 function record(){
  const a=current()
  a.label=$('label').value
@@ -187,6 +279,7 @@ function render(){
  $('extra').hidden=current().label!=='unclear'
  $('back').disabled=!i
  $('next').textContent=i===items.length-1?'Compare readings':'Next'
+ highlightMessage('')
  draw()
  $('quote').focus()
 }
@@ -200,7 +293,7 @@ function compare(){
    const answer=state.answers[i]
    line('b',items[i][1])
    line('p','You chose “'+answer.label+'”. Draft reading — '+items[i][2]+'.')
-   if(answer.span)line('p','Highlighted “'+answer.span.text+'”')
+   for(const span of answer.spans)line('p','Highlighted “'+span.text+'”'+(span.category?' · '+categories[span.category]:'')+(span.note?' · '+span.note:''))
    if(answer.source||answer.note)line('p',[answer.source,answer.note].filter(Boolean).join(' · '))
   }
   line('p',why)
@@ -212,16 +305,35 @@ $('form').oninput=record
 $('form').onsubmit=e=>{e.preventDefault();record();state.index++;render()}
 $('back').onclick=()=>{record();state.index--;render()}
 $('save').onclick=()=>{
+ if(state.index<items.length)record()
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
  link.download=version+'.json'
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 }
+$('import').onclick=()=>$('import-file').click()
+$('import-file').onchange=async()=>{
+ const file=$('import-file').files[0]
+ $('import-file').value=''
+ if(!file)return
+ try{
+  const imported=normalize(JSON.parse(await file.text()))
+  if(!confirm('Replace this session with the imported review? Export the current session first if needed.')){
+   $('status').textContent='Import canceled. Current review unchanged.'
+   return
+  }
+  state=imported
+  storageBlocked=false
+  $('status').textContent='Review imported.'
+  render()
+ }catch(error){$('status').textContent='Import rejected. Current review unchanged. '+error.message}
+}
 $('again').onclick=()=>{
  if(confirm('Clear this review? Export first to keep a copy.')){
-  state.index=0
-  for(const a of state.answers)Object.assign(a,{label:'',note:'',source:'',span:null})
+  state=fresh()
+  storageBlocked=false
+  $('status').textContent='Progress is saved in this browser when available.'
   render()
  }
 }
