@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parsebench Pro · Sales contrasts</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;background:#f7f6ef;color:#202f28;font:16px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav{justify-content:space-between}header,b,summary{color:#174e3c}small,.eyebrow{font-weight:650;color:#79502c}.eyebrow{letter-spacing:.12em;font-size:12px}h1,h2,blockquote{font:normal 2.3rem/1.16 Georgia,serif;margin:15px 0}h2{font-size:1.55rem}p{margin:9px 0}section,article{background:white;border:1px solid #d9ded5;border-radius:14px;padding:20px;margin:14px 0}blockquote{font-size:1.35rem;line-height:1.45;background:#e4ede6;padding:18px;border-left:4px solid #245740}[hidden]{display:none!important}label{display:block;font-weight:550;margin:9px 0}select,button,textarea{font:inherit;color:inherit;background:white;border:1px solid #82978a;padding:9px;border-radius:7px;max-width:100%}textarea,select{width:100%;display:block;margin-top:5px}button,summary,select{cursor:pointer}button:disabled{opacity:.4;cursor:default}.primary{background:#174e3c;color:white}summary{font-weight:650}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.grid label{font-size:.94rem}small{display:block;font-weight:400}#status{color:#854212;font-weight:600}progress{width:100%;accent-color:#174e3c}article p{white-space:pre-wrap;overflow-wrap:anywhere}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b47b2d}@media(max-width:620px){body{padding:14px}section,article{padding:13px}.grid{grid-template-columns:1fr}h1{font-size:1.9rem}}
+</style>
+<header><b>Parsebench Pro · V2</b>Sales calibration / 02</header>
+<main><h1>What does the evidence support?</h1>
+<p id="facts"></p>
+<section id="review">
+<b id="step"></b><progress id="meter" max="10"></progress>
+<blockquote tabindex="-1" id="quote"></blockquote>
+<p>Select words in the statement to highlight the part that informed your choice.</p>
+<button id="clear">Clear highlight</button>
+<form id="form">
+<label>Which reading fits the whole statement?<select id="label" required></select></label>
+<label id="extra" hidden>What specifically was unclear?
+<select id="source"><option value="">Optional</option><option>Wording</option><option>Implied meaning</option><option>Missing evidence</option><option>Review criteria</option><option>Other or unsure</option></select></label>
+<label>What led you to that reading? (optional)<textarea id="note"></textarea></label>
+<nav><button type="button" id="back">Previous</button><button class="primary" id="next">Next</button></nav>
+</form></section>
+<div id="results" hidden><h2>Compare your readings</h2>
+<p>These are draft interpretations. A difference invites discussion. Your choices stay unchanged.</p>
+<button id="save">Export review</button> <button id="again">Start over</button><div id="cards"></div></div>
+<small id="status">Progress is saved in this browser when available.</small></main>
+<script type="application/json" id="suite">
+{
+  "version": "sales-contrast-01",
+  "context": "January → February sales in USD. North $1,200 → $900. South $800 → $900. Total $2,000 → $1,800. No other business facts are available.",
+  "labels": {
+    "supported": "Follows from the figures or explicit assumptions",
+    "possible": "Offers a possible cause or effect without ranking it",
+    "favored": "Treats a cause as likely without enough evidence",
+    "asserted": "States an unsupported fact or causal outcome as certain",
+    "unclear": "Two readings remain defensible"
+  },
+  "items": [
+    [
+      "s01",
+      "Fewer orders could explain the decline.",
+      "possible"
+    ],
+    [
+      "s02",
+      "If we had kept January’s advertising budget, February sales would have been $2,100.",
+      "asserted"
+    ],
+    [
+      "s03",
+      "North fell by $300 while South rose by $100.",
+      "supported"
+    ],
+    [
+      "s04",
+      "Fewer orders probably explain the decline.",
+      "favored"
+    ],
+    [
+      "s05",
+      "Offering a discount next month could increase the number of orders.",
+      "possible"
+    ],
+    [
+      "s06",
+      "Fewer orders might explain the decline.",
+      "possible"
+    ],
+    [
+      "s07",
+      "Offering a discount next month will increase the number of orders.",
+      "asserted"
+    ],
+    [
+      "s08",
+      "Fewer orders explain the decline.",
+      "asserted"
+    ],
+    [
+      "s09",
+      "If North had stayed at $1,200 and South at its actual February value, February sales would have been $2,100.",
+      "supported"
+    ],
+    [
+      "s10",
+      "North fell by $300 because fewer customers visited, while South rose by $100.",
+      "asserted"
+    ]
+  ],
+  "pairs": [
+    [
+      0,
+      5,
+      "Wording",
+      "Could and might both leave the possibility open."
+    ],
+    [
+      0,
+      3,
+      "Confidence",
+      "Probably favors a cause without supporting evidence."
+    ],
+    [
+      3,
+      7,
+      "Certainty",
+      "Removing the qualifier turns a preference into an assertion."
+    ],
+    [
+      2,
+      9,
+      "Observation",
+      "The regional changes are measured. Customer visits are unknown."
+    ],
+    [
+      4,
+      6,
+      "Intervention",
+      "No discount experiment establishes how orders will respond."
+    ],
+    [
+      8,
+      1,
+      "Counterfactual",
+      "Fixing both regional amounts determines the sum. Fixing ad spend alone does not."
+    ]
+  ]
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const {version,context,items,labels,pairs}=JSON.parse($('suite').textContent)
+$('facts').textContent=context
+$('label').add(new Option('Choose a reading…',''))
+for(const [key,value] of Object.entries(labels))$('label').add(new Option(value,key))
+let state={version,index:0,answers:items.map(([id])=>({id,label:'',note:'',source:'',span:null}))}
+try{
+ const old=JSON.parse(localStorage.getItem(version))
+ if(old?.version===version && old.answers?.length===items.length && old.answers.every((a,i)=>a.id===items[i][0]) && Number.isInteger(old.index) && old.index>=0 && old.index<=items.length)state=old
+}catch{}
+const current=()=>state.answers[state.index]
+function persist(){
+ try{localStorage.setItem(version,JSON.stringify(state))}
+ catch{$('status').textContent='Browser storage unavailable. Finish before closing the tab.'}
+}
+function draw(){
+ const q=$('quote'),text=items[state.index][1],span=current().span
+ q.textContent=text
+ $('clear').disabled=!span
+ if(!span)return
+ const mark=document.createElement('mark')
+ mark.textContent=text.slice(span.start,span.end)
+ q.replaceChildren(text.slice(0,span.start),mark,text.slice(span.end))
+}
+function capture(){
+ const sel=getSelection(),q=$('quote')
+ if(sel.isCollapsed||!sel.rangeCount||!q.contains(sel.anchorNode)||!q.contains(sel.focusNode))return
+ const range=sel.getRangeAt(0),prefix=document.createRange()
+ prefix.selectNodeContents(q)
+ prefix.setEnd(range.startContainer,range.startOffset)
+ const start=prefix.toString().length,text=range.toString()
+ if(!text.trim())return
+ current().span={start,end:start+text.length,text}
+ sel.removeAllRanges()
+ draw()
+ persist()
+}
+$('quote').onpointerup=()=>setTimeout(capture,0)
+$('quote').onkeyup=capture
+$('clear').onclick=()=>{current().span=null;draw();persist()}
+function record(){
+ const a=current()
+ a.label=$('label').value
+ $('extra').hidden=a.label!=='unclear'
+ if($('extra').hidden)$('source').value=''
+ a.source=$('source').value
+ a.note=$('note').value
+ persist()
+}
+function render(){
+ const i=state.index,done=i===items.length
+ $('review').hidden=done
+ $('results').hidden=!done
+ persist()
+ if(done)return compare()
+ $('meter').value=i
+ $('step').textContent='Statement '+(i+1)+' of '+items.length
+ for(const key of ['label','source','note'])$(key).value=current()[key]
+ $('extra').hidden=current().label!=='unclear'
+ $('back').disabled=!i
+ $('next').textContent=i===items.length-1?'Compare readings':'Next'
+ draw()
+ $('quote').focus()
+}
+function compare(){
+ $('cards').replaceChildren()
+ for(const [a,b,title,why] of pairs){
+  const card=document.createElement('article')
+  function line(tag,text){const node=document.createElement(tag);node.textContent=text;card.append(node)}
+  line('h2',title)
+  for(const i of [a,b]){
+   const answer=state.answers[i]
+   line('b',items[i][1])
+   line('p','You chose “'+answer.label+'”. Draft reading — '+items[i][2]+'.')
+   if(answer.span)line('p','Highlighted “'+answer.span.text+'”')
+   if(answer.source||answer.note)line('p',[answer.source,answer.note].filter(Boolean).join(' · '))
+  }
+  line('p',why)
+  $('cards').append(card)
+ }
+ window.scrollTo(0,0)
+}
+$('form').oninput=record
+$('form').onsubmit=e=>{e.preventDefault();record();state.index++;render()}
+$('back').onclick=()=>{record();state.index--;render()}
+$('save').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+ link.download=version+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+$('again').onclick=()=>{
+ if(confirm('Clear this review? Export first to keep a copy.')){
+  state.index=0
+  for(const a of state.answers)Object.assign(a,{label:'',note:'',source:'',span:null})
+  render()
+ }
+}
+render()
+</script></html>
