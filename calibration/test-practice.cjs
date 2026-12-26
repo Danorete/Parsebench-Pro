@@ -12,6 +12,18 @@ elements.form={elements:{namedItem:k=>inputs[k]}}
 const run=s=>vm.runInContext(s,context)
 run(source)
 const submit=()=>elements.form.onsubmit({preventDefault(){}})
+inputs.variables.value='U';inputs.check.value='U';elements.form.oninput()
+assert.equal(inputs.variables_source.disabled,false)
+inputs.variables_source.value='implicit';inputs.variables_detail.value='compare'
+inputs.check_source.value='rule';elements.form.oninput()
+run('state=read(localStorage.getItem(version));render()')
+assert.equal(inputs.variables_detail.value,'compare')
+inputs.check.value='Y';elements.form.oninput()
+assert(!('check_source' in run('state.answers[0]')))
+assert.equal(run('state.answers[0].variables_source'),'implicit')
+inputs.variables.value='N';elements.form.oninput()
+assert.equal(inputs.variables_detail.value,'')
+assert(inputs.variables_source.disabled)
 submit();assert.equal(run('state.index'),0)
 let batch=['ok YYNNN 0','ok YNYNN 1','likely YNNNN 2','ok YNNNY 0','missing NNYNN 1','ok YNNNN 2','fact YNNNN 1','ok YNYYN 1']
 for(let [i,row] of batch.entries()){
