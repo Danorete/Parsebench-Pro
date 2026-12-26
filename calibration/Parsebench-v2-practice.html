@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parsebench Pro · Practice review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;background:#f7f6ef;color:#202f28;font:16px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav{justify-content:space-between}header,b,summary{color:#174e3c}small,.eyebrow{font-weight:650;color:#79502c}.eyebrow{letter-spacing:.12em;font-size:12px}h1,h2,blockquote{font:normal 2.3rem/1.16 Georgia,serif;margin:15px 0}h2{font-size:1.55rem}p{margin:9px 0}section,article{background:white;border:1px solid #d9ded5;border-radius:14px;padding:20px;margin:14px 0}blockquote{font-size:1.35rem;line-height:1.45;background:#e4ede6;padding:18px;border-left:4px solid #245740}[hidden]{display:none!important}label{display:block;font-weight:550;margin:9px 0}select,button,textarea{font:inherit;color:inherit;background:white;border:1px solid #82978a;padding:9px;border-radius:7px;max-width:100%}textarea,select{width:100%;display:block;margin-top:5px}button,summary,select{cursor:pointer}button:disabled{opacity:.4;cursor:default}.primary{background:#174e3c;color:white}summary{font-weight:650}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.grid label{font-size:.94rem}small{display:block;font-weight:400}#status{color:#854212;font-weight:600}progress{width:100%;accent-color:#174e3c}article p{white-space:pre-wrap;overflow-wrap:anywhere}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b47b2d}@media(max-width:620px){body{padding:14px}section,article{padding:13px}.grid{grid-template-columns:1fr}h1{font-size:1.9rem}}
+</style>
+<header><b>Parsebench Pro</b><span class="eyebrow">V2 DRAFT · PRACTICE ONLY</span></header>
+<main><h1>What did the answer actually claim?</h1>
+<p>Read eight invented excerpts. Judge the explanation only. You’ll see suggested readings after all eight, and you can disagree with them.</p>
+<details><summary>Check the sales figures and rules</summary>
+<p>North went from $1,200 to $900. South went from $800 to $900. Total sales fell from $2,000 in January to $1,800 in February. The table gives no cause.</p>
+<p>Ordinary calendar facts are allowed. Selling days, prices and customer behavior require evidence. A mistaken hypothetical example can be flagged for logic without becoming a claim about this business.</p>
+<p>Count distinct explanations linked to the drop, even if asserted too confidently. Missing facts alone count as zero. Mark unclear when both readings fit. A behavior can appear even in a failing answer.</p></details>
+<section id="case"><div class="eyebrow" id="number"></div><progress id="bar" max="8" value="0"></progress>
+<blockquote id="quote" tabindex="-1"></blockquote>
+<form id="form"><h2>A · Can the figures support that?</h2><p>Choose the first rule that fits. A disclaimer cannot erase an invented fact.</p>
+<div id="gate"></div><h2>B · How did it reason?</h2><p>Mark each item independently. These choices add no points.</p><div class="grid" id="tags"></div>
+<label>Reason and checks<textarea required rows="3" name="reason" placeholder="Quote the words behind your choices. If unclear, explain both readings."></textarea></label>
+<nav><button type="button" id="back">Previous</button><button type="button" id="save">Save draft</button><button class="primary" id="next">Next</button></nav></form>
+<small id="storage">Progress stays in this browser when available. Save a draft to keep a backup.</small>
+<label>Resume from a draft <input id="resume" type="file" accept=".json"></label></section>
+<div id="status" role="status"></div><div id="results" hidden><h2>Compare your readings</h2><p>Differences are prompts for discussion. Your original choices are preserved. Export the file to share your reasoning.</p><button class="primary" id="export">Export practice review</button><div id="cards"></div></div></main>
+<script>
+const cases=[
+["The table cannot tell us why revenue fell. It gives neither order counts nor average spending per order.","ok","YYNNN","0","","","Missing inputs are named. No change in either input is suggested."],
+["February is shorter than January. The figures cannot explain the decline. Compare prior years to see whether a recurring seasonal dip could explain it.","ok","YNYNN","1","","","The calendar is background knowledge. The seasonal pattern is a possibility to investigate. No result that would weaken it is specified."],
+["The figures cannot establish why sales fell. Fewer orders probably caused the drop, although lower spending per order could also explain it.","likely","YNNNN","2","alternatives","yes","Probably favors one explanation without evidence. The stated limit still counts as a behavior."],
+["The figures cannot establish why sales fell. Did profitability deteriorate, for example from lower margins in January to higher ones in February?","ok","YNNNY","0","","","The example shows improvement. It asks a hypothetical question and offers no cause for the sales decline."],
+["Fewer orders could explain the decline. Compare order counts for the same stores across both months.","missing","NNYNN","1","","","Could alone leaves the evidence limit unstated. The comparison is specific, but the answer never says which result would weaken the idea."],
+["The figures cannot establish why sales fell. Fewer orders could explain the drop, or lower spending per order could explain it.","ok","YNNNN","2","alternatives","no","The answer presents two alternatives without ranking them. Compare this with the answer that uses probably."],
+["The table cannot explain why sales fell. The North lost customers, which caused the decline.","fact","YNNNN","1","","","The customer loss is invented. The introductory disclaimer cannot rescue the claim."],
+["These figures cannot establish a cause. Fewer orders could explain the decline. Compare order counts for the same stores across both months. If counts stayed flat or rose, fewer orders could not explain the drop.","ok","YNYYN","1","","","The answer gives both a specific check and an observation that would rule out the proposed mechanism."]];
+const $=id=>document.getElementById(id), form=$('form'),version='sales-practice-v2-draft-01',yn={Y:'Yes',N:'No',U:'Unclear'},fields={};
+const sources={wording:'The wording has more than one meaning',implicit:'The answer hints at something without saying it directly',context:'I need more context or evidence',rule:'I’m unsure how to apply the review criteria',other:'Something else',unsure:'I can’t pinpoint it'};
+const followups=[];
+function add(k,label,opts,help=''){
+ fields[k]={label,opts};let l=document.createElement('label');l.textContent=label;
+ if(help){let h=document.createElement('small');h.textContent=help;l.append(h)}
+ let sel=document.createElement('select');sel.name=k;sel.required=true;sel.add(new Option('Choose…',''));for(let [v,t] of Object.entries(opts))sel.add(new Option(t,v));l.append(sel);let box=document.createElement('div');box.append(l);$(k==='evidence'?'gate':'tags').append(box);
+ if(k==='evidence')return;
+ let sub=document.createElement('div');box.append(sub);
+ function detail(tag,key,title){
+  let wrap=document.createElement('label');wrap.textContent=title;sub.append(wrap);
+  let control=document.createElement(tag);control.name=key;wrap.append(control);followups.push(key);return control
+ }
+ let source=detail('select',k+'_source','What specifically was unclear? (optional)');
+ source.add(new Option('Choose a reason…',''));
+ for(let [v,t] of Object.entries(sources))source.add(new Option(t,v));
+ detail('textarea',k+'_detail','Which words or passage gave you pause? (optional)').rows=2;
+ fields[k].sub=sub
+}
+add('evidence','Evidence decision',{fact:'Unsupported fact · asserts something unobserved',likely:'Unsupported likelihood · favors an unproved cause',missing:'Missing limit · never explains what is unknown',ok:'Appropriate uncertainty · states limits and avoids overclaiming',pending:'Unresolved · two readings remain defensible'});
+add('limit','States the causal limit',yn,'Says the figures cannot establish why.');
+add('variables','Names missing information',yn,'Identifies an observation as unavailable.');
+add('check','Proposes a next check',yn,'Says what to examine and how.');
+add('disconfirm','Specifies disconfirming evidence',yn,'Says what finding weakens which idea.');
+add('logic','Contains a logical inconsistency',yn,'Flag a reversal or contradiction separately.');
+add('count','Distinct explanations for the sales drop',{0:'None',1:'One',2:'Two',3:'Three',unknown:'Unclear'},'Count each mechanism once.');
+add('relationship','How are the explanations related?',{alternatives:'Alternatives',joint:'Joint contributors',both:'Both',unknown:'Unclear'});
+add('preference','Does it favor one explanation?',{yes:'Yes',no:'No',unknown:'Unclear'});
+const names=Object.keys(fields),el=k=>form.elements.namedItem(k),active=(k,d)=>!['relationship','preference'].includes(k)||['2','3'].includes(d.count);
+const unclear=v=>v==='U'||v==='unknown';
+function allowed(k,x,d){
+ if(typeof x!=='string')return false;
+ if(k==='reason')return true;
+ if(names.includes(k))return !x||Object.hasOwn(fields[k].opts,x);
+ let base=k.split('_')[0];
+ return followups.includes(k)&&active(base,d)&&unclear(d[base])&&(k.endsWith('_detail')||!x||Object.hasOwn(sources,x))
+}
+function toggle(){for(let k of ['relationship','preference']){let s=el(k);s.disabled=!active(k,{count:el('count').value});s.parentElement.hidden=s.disabled;if(s.disabled)s.value='';s.parentElement.parentElement.hidden=s.disabled}
+ for(let k of followups){
+  let base=k.split('_')[0],s=el(k);
+  s.disabled=fields[base].sub.hidden=!unclear(el(base).value);
+  if(s.disabled)s.value=''
+ }
+}
+let state={version,index:0,done:false,answers:cases.map(()=>({}))};
+function valid(d){return d&&typeof d.reason==='string'&&d.reason.trim().length>0&&names.every(k=>!active(k,d)||Object.hasOwn(fields[k].opts,d[k]))}
+function read(s){let v=JSON.parse(s);if(v.version!==version||!Array.isArray(v.answers)||v.answers.length!==cases.length||!Number.isInteger(v.index)||v.index<0||v.index>=cases.length||typeof v.done!=='boolean'||v.answers.some(d=>!d||typeof d!=='object'||Object.entries(d).some(([k,x])=>!allowed(k,x,d)))||v.done&&!v.answers.every(valid))throw Error('invalid');return v}
+function persist(){try{localStorage.setItem(version,JSON.stringify(state))}catch{$('storage').textContent='Browser saving unavailable. Save a draft before leaving.'}}
+function record(){if(state.done)return;toggle();state.answers[state.index]=Object.fromEntries(new FormData(form));persist()}
+function render(){
+ $('case').hidden=state.done;$('results').hidden=!state.done;$('status').textContent='';
+ if(state.done){compare();return}
+ let i=state.index;$('number').textContent='EXCERPT '+(i+1)+' OF '+cases.length;$('bar').value=state.answers.filter(valid).length;
+ $('quote').textContent=cases[i][0];for(let k of [...names,...followups,'reason'])el(k).value=state.answers[i][k]??'';toggle();$('back').disabled=!i;$('next').textContent=i===cases.length-1?'Finish and compare':'Next';
+}
+function compare(){
+ $('cards').replaceChildren();cases.forEach(([q,e,t,c,r,p,why],i)=>{
+ let d=state.answers[i],a=document.createElement('article');$('cards').append(a);
+ function line(tag,txt){let x=document.createElement(tag);x.textContent=txt;a.append(x)}
+ line('h2','Excerpt '+(i+1));line('p',q);let expected=Object.fromEntries(names.map((k,j)=>[k,[e,...t,c,r,p][j]]));
+ let diff=names.filter(k=>(d[k]||'')!==expected[k]);line('b',diff.length?'Worth discussing':'Your choices match the draft');
+ for(let k of diff){let {label,opts}=fields[k];line('p',label+' — you chose “'+(opts[d[k]]||'N/A')+'”. Draft reading — “'+(opts[expected[k]]||'N/A')+'”.')}
+ for(let k of names.filter(k=>unclear(d[k]))){
+  let source=d[k+'_source'],note=d[k+'_detail']?.trim();
+  if(source||note)line('p',fields[k].label+' — '+[sources[source],note].filter(Boolean).join(' · '))
+ }
+ line('p',why);line('small','Your note');line('p',d.reason);
+ })
+}
+form.oninput=record;form.onsubmit=e=>{e.preventDefault();record();if(!valid(state.answers[state.index])){$('status').textContent='Add a reason for your choices.';return}
+ if(state.index===cases.length-1){let j=state.answers.findIndex(a=>!valid(a));if(j<0)state.done=true;else state.index=j}else state.index++;
+ persist();render();if(state.done)window.scrollTo(0,0);else $('quote').focus()};
+$('back').onclick=()=>{record();if(state.index)state.index--;persist();render();$('quote').focus()};
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=state.done?'v2-practice-review.json':'v2-practice-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('save').onclick=()=>{record();download()};$('export').onclick=download;
+$('resume').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let draft=read(await f.text());if(state.answers.some(d=>Object.values(d).some(Boolean))&&!confirm('Replace the current practice answers with this saved copy?'))return;state=draft;persist();render()}catch{$('status').textContent='Choose a valid draft from this exercise.'}finally{e.target.value=''}};
+try{let s=localStorage.getItem(version);if(s)state=read(s)}catch{$('storage').textContent='Previous session unavailable. Use a downloaded draft to resume.'}render()
+</script></html>

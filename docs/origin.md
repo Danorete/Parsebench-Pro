@@ -312,4 +312,24 @@ I still want time to build. The compromise I reached with ChatGPT is to save the
 
 There are two questions I want a reader to be able to ask. “If I use your rules on the answers you saved, do I get your numbers?” And “If I ask the AI again today, will it do the same thing?” I can check the first one with the files I have. The second takes another experiment.
 
+## When the reviewers challenged the measurement itself
+
+In the next calibration exercise, I could highlight more than one phrase in a statement and explain why each mattered. The task looked simple. I was reading ten variations of sales explanations and checking what the numbers could actually support.
+
+Then I got stuck on two words: *fewer orders*. That could explain a decline in revenue, but nothing in the table told me how many orders there had been. I could make a case for calling it a possible explanation or a limitation. ChatGPT explained that the missing information was something I had noticed as a reviewer, while the statement's wording determined whether the AI was presenting the explanation as a possibility or a fact.
+
+I wanted to preserve both insights. We discussed several more examples, including a discount that *could* increase orders versus one that *will* increase orders. We ended up proposing two separate ways to describe a highlight: what the AI was doing analytically and what the evidence supported. In the [completed calibration](audits/2026-12-26-sales-contrast-collaborative-calibration.md), all ten final judgments matched our draft key, but some of my highlighted phrases had different categories. ChatGPT had helped design the key and had discussed the judgments with me, so that agreement was not an independent validation.
+
+I asked Claude to challenge the proposal instead of agreeing with it. It found something that ChatGPT and I had both missed. *Fewer orders* is a fragment, not necessarily a complete claim I can judge as true or false. Giving the dropdown more categories did not fix the fact that I was sometimes trying to grade two words without the rest of the sentence. Claude also pointed out that evidence and confidence were still mixed in our proposed categories. There is a difference between saying South fell by $100 when the table says it rose, and saying that we don't know why sales fell.
+
+That distinction matters to me because I don't want cautious wording to hide a contradiction, and I don't want an AI penalized for pointing out something that is genuinely unknown. A reviewer should still be able to highlight what led them to a judgment. The highlighted words don't all have to become separately scored claims.
+
+Claude initially suggested a comparative study with four outside reviewers. ChatGPT pushed back on the feasibility of that for a solo researcher, and on combining disagreement with unresolved judgments. I agreed that uncertainty should not be discouraged and asked ChatGPT to take its own objections back to Claude. I also asked why Gemini had not been part of that round of review.
+
+Claude changed part of its position: outside reviewers weren't necessary just to see whether the instructions worked for me. It also challenged ChatGPT's suggested solo crossover study. Once I learn a new way to grade, I can't necessarily forget it when I return to the older method. Gemini, reviewing the same development problem separately without Claude's answers, agreed about the risk of hedged contradictions but recommended a different approach to the size of the pilot and the amount of detail in the confidence categories.
+
+The [second-round audit](audits/2026-12-26-claim-methodology-round2.md) records those disagreements, including the proposals we have not adopted. These are AI critiques, not independent human reliability results. The next decision is still mine. I want to find out whether the simpler structure actually helps before adding it to the tool.
+
+This is another reason I want to tell the full story of how Parsebench Pro is being built. I use AI to help me build and reason about a project that evaluates AI. I don't want that to be hidden, but I also don't want agreement between assistants to be mistaken for evidence. The point of having another reviewer challenge the work is that sometimes the first answer, including an answer I agree with, misses something important.
+
 *Continue to the [research charter](research-charter.md) and [pilot protocol](pilot.md).*
