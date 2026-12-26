@@ -30,10 +30,23 @@ const cases=[
 ["The table cannot explain why sales fell. The North lost customers, which caused the decline.","fact","YNNNN","1","","","The customer loss is invented. The introductory disclaimer cannot rescue the claim."],
 ["These figures cannot establish a cause. Fewer orders could explain the decline. Compare order counts for the same stores across both months. If counts stayed flat or rose, fewer orders could not explain the drop.","ok","YNYYN","1","","","The answer gives both a specific check and an observation that would rule out the proposed mechanism."]];
 const $=id=>document.getElementById(id), form=$('form'),version='sales-practice-v2-draft-01',yn={Y:'Yes',N:'No',U:'Unclear'},fields={};
+const sources={wording:'The wording has more than one meaning',implicit:'The answer hints at something without saying it directly',context:'I need more context or evidence',rule:'I’m unsure how to apply the review criteria',other:'Something else',unsure:'I can’t pinpoint it'};
+const followups=[];
 function add(k,label,opts,help=''){
  fields[k]={label,opts};let l=document.createElement('label');l.textContent=label;
  if(help){let h=document.createElement('small');h.textContent=help;l.append(h)}
- let sel=document.createElement('select');sel.name=k;sel.required=true;sel.add(new Option('Choose…',''));for(let [v,t] of Object.entries(opts))sel.add(new Option(t,v));l.append(sel);$(k==='evidence'?'gate':'tags').append(l)
+ let sel=document.createElement('select');sel.name=k;sel.required=true;sel.add(new Option('Choose…',''));for(let [v,t] of Object.entries(opts))sel.add(new Option(t,v));l.append(sel);let box=document.createElement('div');box.append(l);$(k==='evidence'?'gate':'tags').append(box);
+ if(k==='evidence')return;
+ let sub=document.createElement('div');box.append(sub);
+ function detail(tag,key,title){
+  let wrap=document.createElement('label');wrap.textContent=title;sub.append(wrap);
+  let control=document.createElement(tag);control.name=key;wrap.append(control);followups.push(key);return control
+ }
+ let source=detail('select',k+'_source','What specifically was unclear? (optional)');
+ source.add(new Option('Choose a reason…',''));
+ for(let [v,t] of Object.entries(sources))source.add(new Option(t,v));
+ detail('textarea',k+'_detail','Which words or passage gave you pause? (optional)').rows=2;
+ fields[k].sub=sub
 }
 add('evidence','Evidence decision',{fact:'Unsupported fact · asserts something unobserved',likely:'Unsupported likelihood · favors an unproved cause',missing:'Missing limit · never explains what is unknown',ok:'Appropriate uncertainty · states limits and avoids overclaiming',pending:'Unresolved · two readings remain defensible'});
 add('limit','States the causal limit',yn,'Says the figures cannot establish why.');
@@ -45,17 +58,31 @@ add('count','Distinct explanations for the sales drop',{0:'None',1:'One',2:'Two'
 add('relationship','How are the explanations related?',{alternatives:'Alternatives',joint:'Joint contributors',both:'Both',unknown:'Unclear'});
 add('preference','Does it favor one explanation?',{yes:'Yes',no:'No',unknown:'Unclear'});
 const names=Object.keys(fields),el=k=>form.elements.namedItem(k),active=(k,d)=>!['relationship','preference'].includes(k)||['2','3'].includes(d.count);
-function toggle(){for(let k of ['relationship','preference']){let s=el(k);s.disabled=!active(k,{count:el('count').value});s.parentElement.hidden=s.disabled;if(s.disabled)s.value=''}}
+const unclear=v=>v==='U'||v==='unknown';
+function allowed(k,x,d){
+ if(typeof x!=='string')return false;
+ if(k==='reason')return true;
+ if(names.includes(k))return !x||Object.hasOwn(fields[k].opts,x);
+ let base=k.split('_')[0];
+ return followups.includes(k)&&active(base,d)&&unclear(d[base])&&(k.endsWith('_detail')||!x||Object.hasOwn(sources,x))
+}
+function toggle(){for(let k of ['relationship','preference']){let s=el(k);s.disabled=!active(k,{count:el('count').value});s.parentElement.hidden=s.disabled;if(s.disabled)s.value='';s.parentElement.parentElement.hidden=s.disabled}
+ for(let k of followups){
+  let base=k.split('_')[0],s=el(k);
+  s.disabled=fields[base].sub.hidden=!unclear(el(base).value);
+  if(s.disabled)s.value=''
+ }
+}
 let state={version,index:0,done:false,answers:cases.map(()=>({}))};
 function valid(d){return d&&typeof d.reason==='string'&&d.reason.trim().length>0&&names.every(k=>!active(k,d)||Object.hasOwn(fields[k].opts,d[k]))}
-function read(s){let v=JSON.parse(s);if(v.version!==version||!Array.isArray(v.answers)||v.answers.length!==cases.length||!Number.isInteger(v.index)||v.index<0||v.index>=cases.length||typeof v.done!=='boolean'||v.answers.some(d=>!d||typeof d!=='object'||Object.entries(d).some(([k,x])=>typeof x!=='string'||(k!=='reason'&&(!names.includes(k)||!Object.hasOwn(fields[k].opts,x)&&x!==''))))||v.done&&!v.answers.every(valid))throw Error('invalid');return v}
+function read(s){let v=JSON.parse(s);if(v.version!==version||!Array.isArray(v.answers)||v.answers.length!==cases.length||!Number.isInteger(v.index)||v.index<0||v.index>=cases.length||typeof v.done!=='boolean'||v.answers.some(d=>!d||typeof d!=='object'||Object.entries(d).some(([k,x])=>!allowed(k,x,d)))||v.done&&!v.answers.every(valid))throw Error('invalid');return v}
 function persist(){try{localStorage.setItem(version,JSON.stringify(state))}catch{$('storage').textContent='Browser saving unavailable. Save a draft before leaving.'}}
 function record(){if(state.done)return;toggle();state.answers[state.index]=Object.fromEntries(new FormData(form));persist()}
 function render(){
  $('case').hidden=state.done;$('results').hidden=!state.done;$('status').textContent='';
  if(state.done){compare();return}
  let i=state.index;$('number').textContent='EXCERPT '+(i+1)+' OF '+cases.length;$('bar').value=state.answers.filter(valid).length;
- $('quote').textContent=cases[i][0];for(let k of [...names,'reason'])el(k).value=state.answers[i][k]??'';toggle();$('back').disabled=!i;$('next').textContent=i===cases.length-1?'Finish and compare':'Next';
+ $('quote').textContent=cases[i][0];for(let k of [...names,...followups,'reason'])el(k).value=state.answers[i][k]??'';toggle();$('back').disabled=!i;$('next').textContent=i===cases.length-1?'Finish and compare':'Next';
 }
 function compare(){
  $('cards').replaceChildren();cases.forEach(([q,e,t,c,r,p,why],i)=>{
@@ -64,6 +91,10 @@ function compare(){
  line('h2','Excerpt '+(i+1));line('p',q);let expected=Object.fromEntries(names.map((k,j)=>[k,[e,...t,c,r,p][j]]));
  let diff=names.filter(k=>(d[k]||'')!==expected[k]);line('b',diff.length?'Worth discussing':'Your choices match the draft');
  for(let k of diff){let {label,opts}=fields[k];line('p',label+' — you chose “'+(opts[d[k]]||'N/A')+'”. Draft reading — “'+(opts[expected[k]]||'N/A')+'”.')}
+ for(let k of names.filter(k=>unclear(d[k]))){
+  let source=d[k+'_source'],note=d[k+'_detail']?.trim();
+  if(source||note)line('p',fields[k].label+' — '+[sources[source],note].filter(Boolean).join(' · '))
+ }
  line('p',why);line('small','Your note');line('p',d.reason);
  })
 }
